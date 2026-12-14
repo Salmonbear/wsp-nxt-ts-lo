@@ -1,0 +1,237 @@
+---
+import Base from "../layouts/Base.astro";
+
+const testimonials = [
+  { text: "This site's a total lifesaver. My speech had everyone cracking up and my buddy grinning ear to ear. Nailed it!", who: "Alex, Best Man Speech", align: "right" },
+  { text: "Honestly don't know what I would've done without this tool. Made the whole process so much easier", who: "Emma, Maid of Honor", align: "center" },
+  { text: "Exactly what I needed. Took a lot of the guesswork out of the process.", who: "Noah, Father of the Bride", align: "center" },
+];
+
+const features = [
+  { title: "Your speech, our expertise", text: "Starting a speech can be the hardest part. We provide a clear path to go from initial thoughts to a compelling conclusion" },
+  { title: "Speech structure, simplified", text: "Finding the right structure can be challenging. With our help, you'll have a well-organized speech that flows seamlessly, saving you time and effort" },
+  { title: "Emotion, Humour, and Grace", text: "Whether you want to make them laugh, cry, or both, our AI understands human emotions and crafts speeches that resonate." },
+];
+
+const examples = [
+  { quote: "\"I could stand here and list Dave's faults, but we've only got the venue for a few hours. Plus, his new wife will find them all out soon enough..\"", label: "Best Man Speech", img: "/images/best-man-polaroid.webp", flip: false },
+  { quote: "\"To the happy couple: May your love be modern enough to survive the times, and old-fashioned enough to last forever.", label: "Maid of Honor Speech", img: "/images/maid-of-honor-polaroid.webp", flip: true },
+  { quote: "\"They say a father's job is to walk his daughter down the aisle. Nobody mentioned the part about trying not to ugly-cry in front of 200 people...\"", label: "Father of the Bride Speech", img: "/images/father-of-bride-polaroid.webp", flip: false },
+];
+
+const steps = [
+  { title: "1. Share Your Details:", text: "Enter specific information about the wedding, the couple, personal anecdotes, and your preferred speech style." },
+  { title: "2. AI Analysis:", text: "Our advanced AI processes your inputs, understanding the nuances and emotions behind them." },
+  { title: "3. Speech Generation:", text: "Within seconds, the system crafts a personalized wedding speech tailored to your details and preferences." },
+  { title: "4. Review & Refine", text: "Browse through the generated speech and make any desired tweaks or adjustments to fit your voice." },
+];
+
+const faqs = [
+  { q: "What details should I include in the speech. Can you guide me through the process?", a: "Absolutely. WSP is designed to be user-friendly and will prompt you with questions to help you provide the necessary details for a meaningful speech." },
+  { q: "How do you ensure authenticity and genuineness in the speech?", a: "Our platform crafts speeches based on real anecdotes, emotions, and details you provide. We use sophisticated algorithms and expert-crafted templates to ensure the final product feels genuine" },
+  { q: "How quickly will I receive my speech after submitting my details?", a: "Once you've completed the input process, you should receive your speech within 5 minutes" },
+];
+---
+<Base
+  title="Wedding Speech Pro | From stress to success in minutes"
+  description="Craft heartfelt, witty wedding speeches effortlessly with AI assistance - no research required!"
+  ogImage="/images/og-default.png"
+  bodyClass="page-home"
+>
+  <section class="hero">
+    <div class="hero-inner">
+      <img class="hero-img" src="/images/hero-polaroid.webp" alt="" width="421" height="421" fetchpriority="high" />
+      <div class="hero-copy">
+        <h1>
+          <span class="eyebrow">Wedding Speech Pro</span>
+          <span class="hero-title">Speech writing <em>stress</em><br />to <em>success</em>, in minutes.</span>
+        </h1>
+        <p class="lede">Get personalized, quality wedding speeches tailored to your stories and style, delivered in just 5 minutes. Answer a few questions and we'll do the rest.</p>
+        <div class="hero-btns">
+          <a class="btn btn-yellow hero-btn" href="/speech-wizard"><span style="font-weight:700">Get My Speech</span></a>
+          <a class="btn btn-grey hero-btn" href="/#process">How It Works</a>
+        </div>
+      </div>
+    </div>
+    <div class="reviews">
+      {testimonials.map((t) => (
+        <div class="review">
+          <div class="stars" aria-label="5 stars">★★★★★</div>
+          <p>{t.text}</p>
+          <p class="review-who" style={`text-align:${t.align}`}>{t.who}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="band band-white" id="no-research">
+    <img class="nr-img" src="/images/no-research-polaroid.webp" alt="" width="295" height="302" loading="lazy" />
+    <h2 class="h2">No Research Required</h2>
+    <p class="sub pre">{"Tired of reading endless examples, templates and quotes? We get it. \nJust share some details with us, and we'll deliver a personalized, impactful wedding speech, without the homework."}</p>
+    <div class="features">
+      {features.map((f) => (
+        <div class="feature">
+          <span class="dot" aria-hidden="true"></span>
+          <div>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="band" id="examples">
+    <h2 class="h2">Witty, Personal, Heartfelt</h2>
+    <p class="sub pre">{"Our process uses AI, but our outputs are human-centric. \nWe provide speeches that are engaging, customised and resonate with both you and the audience."}</p>
+    <div class="examples">
+      {examples.map((e) => (
+        <div class={`example${e.flip ? " flip" : ""}`}>
+          <div class="example-card">
+            <p class="example-quote">{e.quote}</p>
+            <p class="example-label">{e.label}</p>
+          </div>
+          <img class="example-img" src={e.img} alt="" width="395" height="395" loading="lazy" />
+        </div>
+      ))}
+    </div>
+    <div class="center"><a class="btn btn-yellow btn-start" href="/speech-wizard">Start now -&gt;</a></div>
+  </section>
+
+  <section class="band band-white" id="process">
+    <h2 class="h2">How does it work?</h2>
+    <p class="sub">Wedding Speech Pro takes your raw memories and feelings to craft a well structured wedding speech that you can be proud of.</p>
+    <div class="steps">
+      {steps.map((s) => (
+        <div class="step">
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="center"><a class="btn btn-yellow btn-start" href="/speech-wizard">Start now -&gt;</a></div>
+  </section>
+
+  <section class="band" id="faqs">
+    <h2 class="h2">Frequently Asked Questions</h2>
+    <p class="sub">Embrace the celebration, speak from the heart, and let us take care of the words</p>
+    <div class="faq-row">
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <div class="faq-a">{f.a}</div>
+          </details>
+        ))}
+      </div>
+      <img class="faq-img" src="/images/faq-polaroid.webp" alt="" width="489" height="563" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="band band-white cta">
+    <h2 class="h2">Ready to Beat Writer's Block?</h2>
+    <p class="cta-text pre">{"Let us do the hard work for you\n\n3 Wedding Speech drafts, in 5 minutes\n\nFor $39"}</p>
+    <a class="btn btn-yellow btn-cta" href="/speech-wizard">Get My Speech</a>
+  </section>
+</Base>
+
+<style>
+  .hero { background: var(--cream); padding: 49px 0 33px; }
+  .hero-inner { display: flex; align-items: flex-start; padding: 0 68px; gap: 29px; }
+  .hero-img { width: 421px; flex: none; margin: 25px 25px 0; transform: rotate(-7deg); }
+  .hero-copy { flex: 1; text-align: center; padding-top: 58px; max-width: 640px; margin: 0 auto; }
+  .eyebrow { display: block; font-family: var(--f-inter); font-weight: 800; font-size: 18px; line-height: 1.2; color: var(--ink-50); margin-bottom: 11px; }
+  .hero-title { display: block; font-family: var(--f-inter); font-weight: 800; font-size: 50px; line-height: 60px; color: #000; }
+  .hero-title em { font-style: italic; }
+  .lede { font-family: var(--f-mont); font-size: 22px; line-height: 33px; color: var(--ink-50); margin: 27px auto 0; max-width: 625px; }
+  .hero-btns { display: flex; justify-content: center; gap: 57px; margin-top: 32px; }
+  .hero-btn { width: 200px; height: 64px; }
+  .btn-yellow.hero-btn { font-weight: 700; }
+  .reviews { display: flex; justify-content: center; gap: 160px; margin-top: 116px; align-items: flex-start; }
+  .review { width: 250px; background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); padding: 16px 16px 17px; font-family: var(--f-rokkitt); font-size: 16px; line-height: 1.1; }
+  .stars { color: var(--star); font-size: 26px; letter-spacing: 6px; line-height: 1; margin-bottom: 23px; }
+  .review-who { font-weight: 700; }
+
+  .band { padding: 75px 65px 65px; text-align: center; }
+  .band-white { background: #fff; }
+  .h2 { font-family: var(--f-inter); font-weight: 800; font-size: 48px; line-height: 1; color: var(--ink-85); }
+  .sub { font-family: var(--f-mont); font-size: 22px; line-height: 33px; color: var(--ink-50); max-width: 903px; margin: 27px auto 0; }
+  .center { text-align: center; }
+  .btn-start, .btn-cta { font-family: var(--f-inter); font-size: 16px; line-height: 24px; font-weight: 500; color: #000; }
+  .btn-cta { color: var(--ink-88); }
+
+  #no-research { padding-top: 50px; }
+  .nr-img { width: 264px; margin: 0 auto 41px; transform: rotate(-7deg); }
+  .features { display: flex; justify-content: center; gap: 48px; margin-top: 77px; text-align: left; }
+  .feature { display: flex; gap: 14px; width: 345px; }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); margin-top: 7px; }
+  .feature h3 { font-family: var(--f-inter); font-weight: 600; font-size: 20px; line-height: 28px; color: var(--ink-85); }
+  .feature p { font-family: var(--f-inter); font-size: 16px; line-height: 24px; color: rgba(5, 5, 5, 0.6); margin-top: 4px; }
+
+  .examples { display: flex; flex-direction: column; gap: 40px; margin: 69px auto 0; max-width: 820px; }
+  .example { display: flex; align-items: center; justify-content: center; gap: 27px; }
+  .example.flip { flex-direction: row-reverse; }
+  .example-card { width: 389px; height: 369px; flex: none; background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: center; padding: 16px; }
+  .example-quote { font-family: var(--f-mont); font-size: 22px; line-height: 1.1; color: #000; padding: 0 15px; }
+  .example-label { font-family: var(--f-rokkitt); font-weight: 700; font-size: 16px; margin-top: 16px; }
+  .example-img { width: 350px; flex: none; margin: 0 22px; transform: rotate(-7deg); }
+  .btn-start { margin-top: 43px; }
+
+  #process { padding: 50px 64px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 257px); justify-content: space-between; max-width: 1104px; margin: 109px auto 0; }
+  .step h3 { font-family: var(--f-mont); font-weight: 700; font-size: 20px; line-height: 1.1; }
+  .step p { font-family: var(--f-mont); font-size: 16px; line-height: 1.1; }
+  #process .btn-start { margin-top: 56px; }
+
+  .faq-row { display: flex; justify-content: center; gap: 47px; margin-top: 101px; text-align: left; align-items: flex-start; }
+  .faq { width: 551px; border: 1px solid #d9d9d9; border-radius: 8px; background: rgba(0, 0, 0, 0.02); overflow: hidden; margin-top: 33px; }
+  .faq details + details { border-top: 1px solid #d9d9d9; }
+  .faq summary { list-style: none; cursor: pointer; padding: 12px 16px 12px 42px; position: relative; font-family: var(--f-mont); font-weight: 600; font-size: 16px; line-height: 24px; color: var(--ink-88); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::before { content: ""; position: absolute; left: 18px; top: 20px; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .2s; }
+  .faq details[open] summary::before { transform: rotate(45deg); }
+  .faq-a { background: #fff; border-top: 1px solid #d9d9d9; padding: 16px; font-family: var(--f-mont); font-size: 16px; line-height: 1.5; color: var(--ink-88); }
+  .faq-img { width: 402px; flex: none; margin: 34px 44px; transform: rotate(11deg); }
+
+  .cta { padding: 72px 65px 75px; }
+  .cta-text { font-family: var(--f-mont); font-size: 22px; line-height: 33px; color: var(--ink-85); margin: 32px auto 32px; }
+
+  @media (max-width: 1100px) {
+    .hero-inner { padding: 0 32px; }
+    .hero-img { width: 380px; }
+    .reviews { gap: 40px; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 257px)); justify-content: center; gap: 40px 80px; }
+    .faq-img { width: 380px; }
+  }
+  @media (max-width: 768px) {
+    .hero { padding: 22px 0 33px; }
+    .hero-inner { flex-direction: column; align-items: center; padding: 0 16px; gap: 0; }
+    .hero-img { width: 145px; margin: 16px auto 20px; }
+    .hero-copy { padding-top: 0; }
+    .eyebrow { font-size: 18px; line-height: 35px; margin: 0; }
+    .hero-title { font-size: 20px; line-height: 20px; }
+    .lede { font-size: 14px; line-height: 21px; margin-top: 30px; max-width: 296px; }
+    .hero-btns { gap: 16px; }
+    .hero-btn { width: 140px; height: 44px; font-size: 14px; }
+    .reviews { flex-direction: column; align-items: center; gap: 16px; margin-top: 80px; }
+    .band { padding: 35px; }
+    .h2 { font-size: 48px; }
+    .sub { font-size: 18px; line-height: 27px; }
+    .features { flex-direction: column; align-items: center; gap: 32px; margin-top: 60px; }
+    .feature { width: 296px; }
+    .examples { gap: 26px; margin-top: 50px; }
+    .example, .example.flip { flex-direction: column; gap: 0; }
+    .example-card { width: 248px; padding: 16px; }
+    .example-img { width: 260px; margin: 24px 0; }
+    #process { padding: 35px; }
+    .steps { grid-template-columns: minmax(0, 272px); gap: 17px; margin-top: 80px; }
+    .faq-row { flex-direction: column; align-items: center; gap: 0; margin-top: 70px; }
+    .faq { width: 100%; max-width: 288px; margin-top: 0; }
+    .faq-img { width: 80%; max-width: 300px; margin: 40px auto; }
+    .cta { padding: 35px; }
+  }
+  @media (max-width: 380px) {
+    .band, #process, .cta { padding-left: 16px; padding-right: 16px; }
+    .h2 { font-size: 40px; }
+  }
+</style>

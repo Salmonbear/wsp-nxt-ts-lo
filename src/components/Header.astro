@@ -1,0 +1,23 @@
+---
+---
+<header class="site-header">
+  <a class="logo" href="/">{"Wedding\nSpeech\nPro"}</a>
+  <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+    <img src="/images/menu.svg" alt="" width="16" height="16" />
+  </button>
+  <nav class="nav" id="site-nav" role="menu">
+    <a href="/guides">Ideas &amp; Advice</a>
+    <a href="/tools/quote-finder">Tools</a>
+    <a class="nav-cta" href="/speech-wizard">Get Speech</a>
+  </nav>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>(".menu-btn");
+  const nav = document.getElementById("site-nav");
+  const icon = btn?.querySelector("img");
+  btn?.addEventListener("click", () => {
+    const open = nav?.classList.toggle("open") ?? false;
+    btn.setAttribute("aria-expanded", String(open));
+    if (icon) icon.src = open ? "/images/close.svg" : "/images/menu.svg";
+  });
+</script>

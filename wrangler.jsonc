@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "weddingspeechpro",
+  "compatibility_date": "2026-12-10",
+  // Static site: no Worker script, only assets built by `astro build`.
+  // _redirects and 404.html live in dist/ (copied from public/ and src/pages/404.astro).
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

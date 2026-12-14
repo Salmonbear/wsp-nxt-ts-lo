@@ -1,25 +1,21 @@
 {
-  "name": "tmp-cpa",
-  "version": "0.1.0",
+  "name": "weddingspeechpro",
+  "type": "module",
+  "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev --ip 127.0.0.1 --port 8788",
+    "astro": "astro"
   },
   "dependencies": {
-    "@plasmicapp/loader-nextjs": "^1.0.317",
-    "next": "13.5.4",
-    "react": "^18",
-    "react-dom": "^18"
+    "astro": "7.4.14"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "13.5.4",
-    "typescript": "^5"
+    "wrangler": "^4.172.1"
   }
 }

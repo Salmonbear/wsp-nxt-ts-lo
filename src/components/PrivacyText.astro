@@ -1,0 +1,33 @@
+---
+// Privacy policy text, verbatim from the live site (2026-12-14). The live /terms page shows this same text.
+const sections: [string, string][] = [
+  ["1. Introduction", "WeddingSpeechPro.io (\"we\", \"our\", or \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and AI wedding speech service."],
+  ["2. Information We Collect", "We collect information you provide directly to us:\n- Personal information (e.g., name, email address)\n- Payment information\n- Speech content and preferences"],
+  ["3. How We Use Your Information", "We use your information to:\n- Provide and improve our services\n- Process payments\n- Communicate with you\n- Analyze usage patterns"],
+  ["4. Data Storage and Security", "We implement security measures to protect your information. However, no method of transmission over the Internet is 100% secure."],
+  ["5. Third-Party Services", "We may use third-party services that collect, monitor, and analyze data. These services have their own privacy policies."],
+  ["6. Your Rights", "You have the right to:\n- Access your personal information\n- Correct inaccurate information\n- Request deletion of your data"],
+  ["7. Changes to This Privacy Policy", "We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page."],
+  ["8. Contact Us", "If you have any questions about this Privacy Policy, please contact us at: privacy@weddingspeechpro.io"],
+];
+---
+<section class="legal">
+  <h1>Privacy Policy</h1>
+  <div class="legal-body">
+    <p class="pre">{"Privacy Policy for WeddingSpeechPro.io\n\nLast updated: 12th Aug 2024"}</p>
+    {sections.map(([h, t]) => (
+      <>
+        <h2>{h}</h2>
+        <p class="pre">{t}</p>
+      </>
+    ))}
+  </div>
+</section>
+<style>
+  .legal { max-width: 800px; margin: 0 auto; padding: 108px 16px 200px; font-family: var(--f-inter); color: #000; }
+  h1 { font-size: 26px; line-height: 1.1; font-weight: 700; margin-bottom: 16px; }
+  .legal-body { font-size: 16px; line-height: 1.1; }
+  .legal-body p { margin: 0 0 17.6px; }
+  h2 { font-size: 16px; line-height: 1.1; font-weight: 700; margin: 17.6px 0 17.6px; }
+  @media (max-width: 768px) { .legal { padding: 48px 16px 80px; } }
+</style>

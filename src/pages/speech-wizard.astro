@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+// The live page has no <title> or description (Plasmic page metadata is empty); kept that way.
+// The live page also contains a Tally embed (https://tally.so/embed/nP9b2V?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1,
+// title "Test  Form") whose loader never runs, so it renders at 0x0 and is invisible. It is omitted here.
+---
+<Base ogImage="/images/og-default.png">
+  <section class="sw">
+    <div class="sw-left">
+      <h1 class="pre">{"Ready to Nail Your \nWedding Speech? "}</h1>
+      <p>We'll guide you through the process, ask you a few questions and you'll have your speech in minutes</p>
+      <a class="btn btn-yellow" href="/new-wizard">Start Questionnaire</a>
+    </div>
+    <div class="sw-right">
+      <img src="/images/testimonial-austin-card.webp" alt="" width="459" height="349" loading="lazy" />
+    </div>
+  </section>
+</Base>
+<style>
+  .sw { display: grid; grid-template-columns: 1fr 1fr; min-height: 700px; background: #fff; }
+  .sw-left { background: var(--teal); color: #fff; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .sw-left h1 { font-family: var(--f-mont); font-weight: 700; font-size: 32px; line-height: 1.1; max-width: 500px; }
+  .sw-left p { font-family: var(--f-mont); font-size: 16px; line-height: 1.1; max-width: 493px; margin: 31px 0 43px; }
+  .sw-left .btn { font-family: var(--f-mont); font-weight: 500; }
+  .sw-right { display: flex; align-items: center; justify-content: center; padding: 8px; }
+  .sw-right img { width: 459px; }
+  @media (max-width: 768px) {
+    .sw { grid-template-columns: 1fr; min-height: 0; }
+    .sw-left { padding: 64px 24px; }
+    .sw-right { padding: 32px 16px; }
+  }
+</style>

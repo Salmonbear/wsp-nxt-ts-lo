@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+// Post-purchase landing page. Not linked from the site; the paid app/checkout may redirect here, so the URL is kept.
+---
+<Base title="WSP | Confirmation Page" twitterCard="summary" noindex>
+  <section class="conf">
+    <img src="/images/confirmation.webp" alt="" width="218" height="218" />
+    <div class="conf-text">
+      <p class="pre">{"Thanks! We're making your speech.\nYou'll receive your speech to you inbox shortly"}</p>
+      <p class="conf-brand">WeddingSpeechPro.io</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .conf { display: flex; align-items: center; justify-content: center; gap: 100px; min-height: 620px; padding: 40px 16px; }
+  .conf img { width: 218px; }
+  .conf-text { text-align: center; font-family: var(--f-mont); font-size: 16px; line-height: 1.1; }
+  .conf-brand { color: #b7b7b7; margin-top: 8px; }
+  @media (max-width: 768px) { .conf { flex-direction: column; gap: 12px; min-height: 560px; justify-content: flex-start; padding-top: 90px; } }
+</style>
