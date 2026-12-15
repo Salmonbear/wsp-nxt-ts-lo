@@ -84,6 +84,10 @@ async function route(req: Request, url: URL, env: Env, ctx: ExecutionContext): P
 // ---------- create: answers -> draft 1 -> preview + checkout ----------
 
 async function createSpeech(req: Request, url: URL, env: Env, ip: string): Promise<Response> {
+  // Launched before the AI and payment keys are set: say so plainly, nothing is sent or charged.
+  if (!env.ANTHROPIC_API_KEY || !env.STRIPE_SECRET_KEY) {
+    return fail(503, "Our speech writer opens very soon. Your answers are saved on this device, so you can come back and finish later.");
+  }
   if (!(await env.RL_SPEECH.limit({ key: ip })).success) return fail(429, "Please wait a minute before trying again.");
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return fail(400, "Bad request");
