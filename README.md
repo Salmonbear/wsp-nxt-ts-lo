@@ -51,6 +51,7 @@ Notes for launch day:
 | `/examples`, `/examples/<slug>` (3: best-man-speech, maid-of-honor-speech, father-of-the-bride-speech) | `src/pages/examples/` |
 | `/speech-wizard`, `/new-wizard`, `/speech?id=` | speech product (below) |
 | `/privacy`, `/terms`, `/confirmation` | legal, old thank-you page (noindex) |
+| `/l/best-man`, `/l/maid-of-honor` | paid-ad landing pages: `src/pages/l/*.astro` + `src/components/LandingPage.astro` (not in sitemap) |
 
 Quotes, vows, traditions and examples were Plasmic CMS entries. The export is in `archive/2026-12-15-cms/`;
 `python3 scripts/cms-to-content.py` turns it into `src/data/content.json` (cleaned HTML, new slugs, links rewritten,

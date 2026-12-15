@@ -1,0 +1,37 @@
+---
+import Base from "../../layouts/Base.astro";
+import LandingPage from "../../components/LandingPage.astro";
+// Paid-ad landing page. Live (Plasmic) has no <title>; the description is the live one (it is the home page's).
+---
+<Base
+  title="Maid of Honor Speech in Minutes | Wedding Speech Pro"
+  description="Craft heartfelt, witty wedding speeches effortlessly with AI assistance - no research required!"
+  ogImage="/images/og-default.png"
+  bodyClass="page-home"
+>
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&display=swap" />
+  <LandingPage
+    titleTop="Ace Your"
+    titleBottom="Bridesmaid Speech"
+    hero="/images/l/maid-of-honor-hero.webp"
+    reviews={[
+      {
+        text: "\"This site's a total lifesaver. My speech had everyone cracking up and my buddy grinning ear to ear. Nailed it!\"",
+        textMobile: "\"This site's a total lifesaver. I just couldn't get my thoughts together...But the service and speech gave me so much confidence.\"",
+        who: "Pauline, Best Friend",
+      },
+      { text: "\"Exactly what I needed. Took a lot of the guesswork out of the process.\"", who: "Emma, Younger Sister" },
+      { text: "\"Honestly don't know what I would've done without this tool. Made the whole process so much easier\"", who: "Alicia, Best Friend" },
+    ]}
+    noResearchImg="/images/l/maid-of-honor-no-research.webp"
+    noResearchWidth={1264}
+    noResearchHeight={949}
+    feelingsTitle="Your feelings, our expertise"
+    variant="maid-of-honor"
+    examples={[
+      { quote: "She spent six months teaching him the difference between burgundy and maroon for the wedding planning. He spent six months pretending to learn. That's what I call true love...", label: "Maid of Honour Speech", img: "/images/l/maid-of-honor-example-1.webp" },
+      { quote: "To the happy couple: May your love be modern enough to survive the times, and old-fashioned enough to last forever.", label: "Maid of Honor Speech", img: "/images/l/maid-of-honor-example-2.webp" },
+      { quote: "May your marriage be filled with the same warmth, humor, and fierce loyalty that make you the incredible friend I know", label: "Maid of Honor Speech", img: "/images/l/maid-of-honor-example-3.webp" },
+    ]}
+  />
+</Base>

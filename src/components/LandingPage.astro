@@ -1,0 +1,300 @@
+---
+// Paid-ad landing page (/l/best-man, /l/maid-of-honor), rebuilt from the live Plasmic pages 2026-12-15.
+// Copy is verbatim from live except the price ($39 live, $29 now). Values measured from live computed styles.
+interface Review { text: string; textMobile?: string; who: string }
+interface Example { quote: string; label: string; img: string }
+interface Props {
+  titleTop: string;
+  titleBottom: string;
+  hero: string;
+  heroPos?: string;
+  heroPosMobile?: string;
+  reviewsSub?: string;
+  reviews: Review[];
+  noResearchImg: string;
+  noResearchWidth: number;
+  noResearchHeight: number;
+  noResearchPos?: string;
+  noResearchPosMobile?: string;
+  feelingsTitle: string;
+  examples: Example[];
+  /** Live spacing differs slightly between the two pages. */
+  variant?: "best-man" | "maid-of-honor";
+}
+const {
+  titleTop, titleBottom, hero, heroPos = "50% 50%", heroPosMobile = heroPos, reviewsSub, reviews,
+  noResearchImg, noResearchWidth, noResearchHeight, noResearchPos = "50% 50%", noResearchPosMobile = noResearchPos,
+  feelingsTitle, examples, variant = "best-man",
+} = Astro.props;
+
+const PRICE = "$29";
+const CTA = "/new-wizard";
+
+const ticks = ["Guided Creation", "3 x Professional Quality Speeches", "Money Back Guarantee"];
+const crosses = ["No Examples to Study,", "No Speech Structure to Nail", "No Low Quality Speech Openers"];
+
+const steps = [
+  { title: "1\nShare Your Details:", text: "Enter specific information about the wedding, the couple, personal anecdotes, and your preferred speech style." },
+  { title: "2\nAI Analysis:", text: "Our advanced AI processes your inputs, understanding the nuances and emotions behind them." },
+  { title: "3\nSpeech Generation:", text: "In about a minute, the system crafts a personalized wedding speech tailored to your details and preferences." },
+  { title: "4\nReview & Refine", text: "Browse through the generated speech and make any desired tweaks or adjustments to fit your voice." },
+];
+
+const faqs = [
+  { q: "What details should I include in the speech. Can you guide me through the process?", a: "Absolutely. WSP is designed to be user-friendly and will prompt you with questions to help you provide the necessary details for a meaningful speech." },
+  { q: "How do you ensure authenticity and genuineness in the speech?", a: "Our platform crafts speeches based on real anecdotes, emotions, and details you provide. We use sophisticated algorithms and expert-crafted templates to ensure the final product feels genuine" },
+  { q: "How quickly will I receive my speech after submitting my details?", a: "Once you've completed the input process, you should receive your speech within 5 minutes" },
+];
+---
+<section class="lp-hero" style={`--pos:${heroPos};--pos-m:${heroPosMobile}`}>
+  <img class="lp-bg" src={hero} alt="" width="1408" height="768" fetchpriority="high" />
+  <div class="lp-hero-card">
+    <h1>
+      <span class="lp-eyebrow">Wedding Speech Pro</span>
+      <span class="lp-title">{titleTop}<br />{titleBottom}</span>
+    </h1>
+    <p class="lp-price">For {PRICE}</p>
+    <ul class="lp-ticks">
+      {ticks.map((t) => <li><span class="lp-tick">✔️</span> {t}</li>)}
+    </ul>
+    <div class="lp-hero-btns">
+      <a class="lp-btn lp-btn-yellow" href={CTA}><span>Get My Speech</span></a>
+      <a class="lp-btn lp-btn-grey" href="#process"><span>How It Works</span></a>
+    </div>
+  </div>
+</section>
+
+<section class:list={["lp-reviews", { "lp-no-sub": !reviewsSub }, `lp-v-${variant}`]}>
+  <h2 class="lp-h35">High Quality Speeches, Guaranteed</h2>
+  {reviewsSub && <p class="lp-sub lp-reviews-sub">{reviewsSub}</p>}
+  <div class="lp-review-row">
+    {reviews.map((r) => (
+      <div class="lp-review">
+        <div class="lp-stars" aria-label="5 stars">★★★★★</div>
+        {r.textMobile ? (
+          <p class="lp-quote"><span class="lp-d">{r.text}</span><span class="lp-m">{r.textMobile}</span></p>
+        ) : (
+          <p class="lp-quote">{r.text}</p>
+        )}
+        <p class="lp-who">{r.who}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="lp-nr" style={`--pos:${noResearchPos};--pos-m:${noResearchPosMobile}`}>
+  <img class="lp-bg" src={noResearchImg} alt="" width={noResearchWidth} height={noResearchHeight} loading="lazy" />
+  <div class="lp-nr-card">
+    <h2 class="lp-h35">No Research Required</h2>
+    <p class="lp-nr-text">
+      {crosses.map((c) => <span class="lp-nr-line"><span class="lp-cross">❌</span>{"  "}{c}</span>)}
+      <span class="lp-nr-line lp-nr-para">Just share some details with us, and we'll deliver a personalized, impactful wedding speech, without the homework.</span>
+    </p>
+  </div>
+</section>
+
+<section class:list={["lp-feelings", `lp-v-${variant}`]}>
+  <h2 class="lp-h35">{feelingsTitle}</h2>
+  <p class="lp-sub lp-feelings-sub pre">{"Our process uses AI, but our outputs are human-centric. \nWe provide speeches that are engaging, customised and resonate with both you and the audience."}</p>
+  <div class="lp-examples">
+    {examples.map((e) => (
+      <div class="lp-example">
+        <div class="lp-example-card">
+          <p class="lp-example-quote">{e.quote}</p>
+          <p class="lp-example-label">{e.label}</p>
+        </div>
+        <img class="lp-example-img" src={e.img} alt="" width="750" height="750" loading="lazy" />
+      </div>
+    ))}
+  </div>
+  <a class="lp-btn lp-btn-white lp-btn-inter" href={variant === "best-man" ? "/examples/best-man-speech" : "/examples/maid-of-honor-speech"}>See Our Speech Examples -&gt;</a>
+</section>
+
+<section class="lp-process" id="process">
+  <h2 class="lp-h48">How does it work?</h2>
+  <p class="lp-sub lp-process-sub">Wedding Speech Pro takes your raw memories and feelings to craft a well structured wedding speech that you can be proud of.</p>
+  <div class="lp-steps">
+    {steps.map((s) => (
+      <div class="lp-step">
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </div>
+    ))}
+  </div>
+  <a class="lp-btn lp-btn-yellow lp-btn-inter" href={CTA}>Start now -&gt;</a>
+</section>
+
+<section class="lp-faqs">
+  <h2 class="lp-h48">Frequently Asked Questions</h2>
+  <p class="lp-sub lp-faqs-sub">Embrace the celebration, speak from the heart, and let us take care of the words</p>
+  <div class="lp-faq-row">
+    <div class="lp-faq">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <div class="lp-faq-a">{f.a}</div>
+        </details>
+      ))}
+    </div>
+    <img class="lp-faq-img" src="/images/faq-polaroid.webp" alt="" width="402" height="495" loading="lazy" />
+  </div>
+</section>
+
+<section class="lp-cta">
+  <h2 class="lp-h48">Ready to Beat Writer's Block?</h2>
+  <p class="lp-cta-text pre">{`Let us do the hard work for you\n\n3 Wedding Speech drafts, in 5 minutes\n\nFor ${PRICE}`}</p>
+  <a class="lp-btn lp-btn-yellow lp-btn-inter lp-btn-cta" href={CTA}>Get My Speech</a>
+</section>
+
+<style>
+  section { font-family: var(--f-merri); }
+  .lp-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); }
+
+  /* Buttons */
+  .lp-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; padding: 12px 20px; font-family: var(--f-merri); font-size: 16px; line-height: 1.1; transition: filter .15s ease; }
+  .lp-btn:hover { filter: brightness(0.96); }
+  .lp-btn:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+  .lp-btn-yellow { background: var(--yellow); color: var(--yellow-ink); font-weight: 700; }
+  .lp-btn-grey { background: var(--grey-btn); color: var(--grey-btn-ink); font-weight: 400; }
+  .lp-btn-white { background: #fff; color: #000; }
+  .lp-btn-inter { font-family: var(--f-inter); font-weight: 500; line-height: 24px; color: #000; }
+  .lp-btn-cta { color: var(--ink-88); }
+
+  /* Shared type */
+  .lp-h35 { font-weight: 800; font-size: 35px; line-height: 1; color: var(--ink-85); }
+  .lp-h48 { font-weight: 800; font-size: 48px; line-height: 1; color: var(--ink-85); }
+  .lp-sub { font-size: 22px; line-height: 33px; color: var(--ink-50); max-width: 903px; margin: 0 auto; }
+
+  /* Hero */
+  .lp-hero { position: relative; height: 615px; overflow: hidden; background: #ddd; }
+  .lp-hero-card {
+    position: absolute; top: 53px; right: 63px; width: 577px; height: 509px;
+    background: rgba(255, 255, 255, 0.83); padding: 49px 30px 0; text-align: center;
+  }
+  .lp-eyebrow { display: block; font-weight: 800; font-size: 18px; line-height: 21.6px; color: var(--ink-50); }
+  .lp-title { display: block; margin-top: 11px; font-weight: 800; font-size: 45px; line-height: 54px; color: #000; }
+  .lp-price { margin-top: 27px; font-weight: 700; font-size: 30px; line-height: 33px; color: #000; }
+  .lp-ticks { list-style: none; margin: 33px 0 0; padding: 0; font-size: 22px; line-height: 33px; color: var(--ink-50); }
+  .lp-tick, .lp-cross { color: #00b722; }
+  .lp-hero-btns { display: flex; justify-content: center; gap: 57px; margin-top: 16px; }
+  .lp-hero-btns .lp-btn { width: 200px; height: 64px; }
+
+  /* Reviews */
+  .lp-reviews { padding: 40px 32px 47px; text-align: center; }
+  .lp-reviews .lp-h35 { max-width: 800px; margin: 0 auto; }
+  .lp-reviews-sub { margin-top: 14px; max-width: 800px; }
+  .lp-review-row { display: flex; justify-content: center; gap: 55px; margin-top: 30px; text-align: left; align-items: flex-start; }
+  .lp-no-sub .lp-review-row { margin-top: 43px; }
+  .lp-review { width: 189px; }
+  .lp-stars { color: var(--star); font-family: var(--f-inter); font-size: 26px; line-height: 26px; letter-spacing: 7.4px; text-align: center; margin-right: -7.4px; margin-bottom: 10px; }
+  .lp-quote { font-size: 16px; line-height: 17.6px; color: #000; padding-bottom: 6px; border-bottom: 1px solid #000; }
+  .lp-who { font-size: 16px; line-height: 17.6px; padding-top: 8px; }
+  .lp-m { display: none; }
+
+  /* No research */
+  .lp-nr { position: relative; height: 600px; overflow: hidden; background: #fff; }
+  .lp-nr-card { position: absolute; top: 107px; left: 48px; width: 684px; height: 396px; background: rgba(255, 255, 255, 0.83); padding: 65px 38px 0; text-align: center; }
+  .lp-nr-text { margin-top: 27px; font-size: 22px; line-height: 33px; color: var(--ink-50); }
+  .lp-nr-line { display: block; white-space: pre-wrap; }
+  .lp-nr-para { margin-top: 33px; }
+
+  /* Feelings / examples */
+  .lp-feelings { padding: 75px 65px 56px; text-align: center; }
+  .lp-feelings-sub { margin-top: 13px; }
+  .lp-v-maid-of-honor .lp-feelings-sub { margin-top: 27px; }
+  .lp-examples { display: flex; flex-direction: column; gap: 53px; margin: 99px auto 53px; max-width: 820px; }
+  .lp-example { display: flex; align-items: center; justify-content: center; gap: 27px; }
+  .lp-example:nth-child(2) { flex-direction: row-reverse; }
+  .lp-example-card { width: 389px; height: 369px; flex: none; background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: center; padding: 16px; }
+  .lp-example-quote { font-size: 22px; line-height: 1.1; color: #000; padding: 15px; }
+  .lp-example-label { font-weight: 700; font-size: 16px; line-height: 1.1; margin-top: 1px; }
+  .lp-example-img { width: 350px; flex: none; margin: 0 22px; transform: rotate(-7deg); }
+
+  /* How it works */
+  .lp-process { background: #fff; padding: 50px 64px 49px; text-align: center; scroll-margin-top: 0; }
+  .lp-process-sub { margin-top: 32px; }
+  .lp-steps { display: grid; grid-template-columns: repeat(4, 257px); justify-content: space-between; max-width: 1104px; margin: 71px auto 57px; }
+  .lp-step h3 { font-weight: 700; font-size: 20px; line-height: 22px; white-space: pre-line; color: #000; }
+  .lp-step p { font-size: 16px; line-height: 17.6px; margin-top: 15px; color: #000; }
+
+  /* FAQ */
+  .lp-faqs { padding: 66px 65px 81px; text-align: center; }
+  .lp-faqs-sub { margin-top: 32px; }
+  .lp-faq-row { display: flex; justify-content: center; align-items: flex-start; gap: 90px; margin-top: 101px; padding-right: 74px; text-align: left; }
+  .lp-faq { width: 551px; flex: none; border: 1px solid #d9d9d9; border-radius: 8px; background: rgba(0, 0, 0, 0.02); overflow: hidden; }
+  .lp-faq details + details { border-top: 1px solid #d9d9d9; }
+  .lp-faq summary { list-style: none; cursor: pointer; padding: 12px 16px 12px 42px; position: relative; font-family: var(--f-mont); font-weight: 600; font-size: 16px; line-height: 24px; color: var(--ink-88); }
+  .lp-faq summary::-webkit-details-marker { display: none; }
+  .lp-faq summary::before { content: ""; position: absolute; left: 18px; top: 20px; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .2s; }
+  .lp-faq details[open] summary::before { transform: rotate(45deg); }
+  .lp-faq-a { background: #fff; border-top: 1px solid #d9d9d9; padding: 16px; font-family: var(--f-mont); font-size: 16px; line-height: 1.5; color: var(--ink-88); }
+  .lp-faq-img { width: 402px; flex: none; transform: rotate(11deg); }
+
+  /* CTA */
+  .lp-cta { background: #fff; padding: 72px 65px 75px; text-align: center; }
+  .lp-cta-text { font-size: 22px; line-height: 33px; color: var(--ink-85); margin: 32px auto; }
+
+  @media (max-width: 1100px) {
+    .lp-hero-card { right: 32px; }
+    .lp-review-row { gap: 32px; }
+    .lp-steps { grid-template-columns: repeat(2, minmax(0, 257px)); justify-content: center; gap: 40px 80px; }
+    .lp-faq-row { gap: 40px; padding-right: 0; }
+    .lp-faq-img { width: 340px; }
+  }
+  @media (max-width: 900px) {
+    .lp-nr-card { left: 24px; right: 24px; width: auto; height: auto; padding-bottom: 38px; }
+  }
+  @media (max-width: 768px) {
+    .lp-bg { object-position: var(--pos-m); }
+    .lp-hero { height: 514px; }
+    .lp-hero-card { top: 39px; left: 23px; right: 23px; width: auto; height: 452px; padding: 30px 30px 0; }
+    .lp-eyebrow { line-height: 35px; }
+    .lp-title { margin-top: 10px; font-size: 35px; line-height: 38.5px; }
+    .lp-price { margin-top: 21px; }
+    .lp-ticks { margin-top: 39px; font-size: 14px; line-height: 21px; }
+    .lp-hero-btns { gap: 16px; }
+    .lp-hero-btns .lp-btn { width: 123px; height: 44px; font-size: 14px; line-height: 15.4px; padding: 0 34px; text-align: left; justify-content: flex-start; }
+
+    .lp-reviews { padding: 40px 56px 48px; }
+    .lp-reviews .lp-h35 { font-size: 26px; line-height: 26px; }
+    .lp-reviews-sub { margin-top: 32px; font-size: 18px; line-height: 27px; }
+    .lp-review-row { flex-direction: column; align-items: center; gap: 48px; margin-top: 12px; }
+    .lp-no-sub .lp-review-row { margin-top: 41px; }
+    .lp-v-maid-of-honor .lp-review-row { gap: 68px; }
+    .lp-d { display: none; }
+    .lp-m { display: inline; }
+
+    .lp-nr-card { top: 55px; left: 83px; right: 83px; height: 499px; padding: 65px 38px 0; }
+    .lp-nr .lp-h35 { font-size: 26px; line-height: 26px; }
+    .lp-nr-text { margin-top: 45px; font-size: 14px; line-height: 21px; }
+    .lp-nr-para { margin-top: 21px; }
+
+    .lp-feelings { padding: 45px 35px 62px; }
+    .lp-feelings .lp-h35 { font-size: 26px; line-height: 26px; }
+    .lp-feelings-sub { margin-top: 31px; font-size: 18px; line-height: 27px; }
+    .lp-v-maid-of-honor .lp-feelings-sub { margin-top: 45px; }
+    .lp-examples { gap: 34px; margin: 97px auto 35px; }
+    .lp-example, .lp-example:nth-child(2) { flex-direction: column; gap: 0; }
+    .lp-example-card { width: 258px; }
+    .lp-example-img { width: 258px; margin: 0; }
+    .lp-example:nth-child(3) .lp-example-card, .lp-example:nth-child(3) .lp-example-img { width: 282px; }
+    .lp-example:nth-child(3) .lp-example-quote { font-size: 24px; }
+
+    .lp-process { padding: 35px; }
+    .lp-process-sub { margin-top: 50px; font-size: 18px; line-height: 27px; }
+    .lp-steps { grid-template-columns: minmax(0, 282px); justify-content: center; gap: 31px; margin: 63px auto 49px; }
+
+    .lp-faqs { padding: 35px 35px 51px; }
+    .lp-faq-row { flex-direction: column; align-items: center; gap: 16px; padding: 0; }
+    .lp-faq { width: 100%; max-width: 298px; }
+    .lp-faq-img { width: 298px; max-width: 100%; }
+
+    .lp-cta { padding: 35px; }
+  }
+  @media (max-width: 380px) {
+    .lp-hero-card { left: 12px; right: 12px; padding-left: 16px; padding-right: 16px; }
+    .lp-nr-card { left: 24px; right: 24px; }
+    .lp-reviews, .lp-feelings, .lp-process, .lp-faqs, .lp-cta { padding-left: 16px; padding-right: 16px; }
+    .lp-h48 { font-size: 40px; }
+  }
+</style>
