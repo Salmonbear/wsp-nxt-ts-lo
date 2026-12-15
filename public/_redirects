@@ -1,8 +1,64 @@
-# Redirects carried over from the Plasmic site (status codes and targets as live on 2026-12-14).
+# Redirects (Cloudflare _redirects). Exact paths first, then placeholders and splats (first match wins).
+# 2026-12-15: old Plasmic paths -> /quotes, /vows, /traditions, /examples; CMS placeholders -> real guides.
 /wedding-speech/best-man /guides/best-man-speech 308
 /wedding-speech/maid-of-honor /guides/maid-of-honor-speech 308
-# These two pointed at empty pages on the Plasmic site; now they go to the real guides (2026-12-15).
+/tools/quote-finder /quotes 308
+/tools/quote-finder/star-wars-wedding-quotes /quotes/star-wars 308
+/tools/quote-finder/harry-potter-wedding-quotes /quotes/harry-potter 308
+/tools/quote-finder/disney-wedding-quotes /quotes/disney 308
+/tools/quote-finder/taylor-swift-love-quotes-for-weddings /quotes/taylor-swift 308
+/tools/quote-finder/shakespeare-wedding-quotes /quotes/shakespeare 308
+/tools/quote-finder/best-friend-wedding-speech-quotes /quotes/best-friend 308
+/tools/quote-finder/little-sister-wedding-speech-quotes /quotes/little-sister 308
+/tools/quote-finder/thank-you-wedding-quotes /quotes/thank-you 308
+/tools/quote-finder/love-quotes-for-wedding-invitations /quotes/wedding-invitations 308
+/tools/quote-finder/wedding-countdown-quotes /quotes/wedding-countdown 308
+/examples/celtic-wedding-vows /vows/celtic 308
+/l/examples/celtic-wedding-vows /vows/celtic 308
+/examples/irish-wedding-vows /vows/irish 308
+/l/examples/irish-wedding-vows /vows/irish 308
+/examples/catholic-wedding-vows /vows/catholic 308
+/l/examples/catholic-wedding-vows /vows/catholic 308
+/examples/biblical-wedding-vows /vows/biblical 308
+/l/examples/biblical-wedding-vows /vows/biblical 308
+/examples/wedding-vows-in-spanish /vows/spanish 308
+/l/examples/wedding-vows-in-spanish /vows/spanish 308
+/examples/I-do-wedding-vows /vows/i-do-vs-repeat-after-me 308
+/l/examples/I-do-wedding-vows /vows/i-do-vs-repeat-after-me 308
+/examples/celtic-wedding-traditions /traditions/celtic 308
+/l/examples/celtic-wedding-traditions /traditions/celtic 308
+/examples/celtic-knot-wedding-symbols /traditions/celtic-knot-symbols 308
+/l/examples/celtic-knot-wedding-symbols /traditions/celtic-knot-symbols 308
+/examples/celtic-wedding-blessings /traditions/celtic-blessings 308
+/l/examples/celtic-wedding-blessings /traditions/celtic-blessings 308
+/examples/celtic-handfasting-ceremony /traditions/handfasting 308
+/l/examples/celtic-handfasting-ceremony /traditions/handfasting 308
+/l/examples/best-man /examples/best-man-speech 308
+/l/examples/maid-of-honor /examples/maid-of-honor-speech 308
+/l/examples/father-of-the-bride /examples/father-of-the-bride-speech 308
+/maid-of-honor-speech/examples-for-mom /guides/maid-of-honor-speech-for-mom 308
+/maid-of-honor-speech/examples-for-best-friend /guides/maid-of-honor-speech-as-a-best-friend 308
 /maid-of-honor-speech/examples-for-sister /guides/maid-of-honor-speech-as-a-sister 308
+/maid-of-honor-speech/examples-for-younger-sister /guides/maid-of-honor-speech-as-a-sister 308
+/maid-of-honor-speech/examples-for-older-sister /guides/maid-of-honor-speech-as-a-sister 308
+/maid-of-honor-speech/speech-examples-for-sister-in-law /guides/maid-of-honor-speech 308
+/maid-of-honor-speech/examples /examples/maid-of-honor-speech 308
+/maid-of-honor-speech/ultimate-guide-for-your-best-man-speech /guides/best-man-speech 308
+/maid-of-honor-speech/ai-speech-generator /speech-wizard 308
 /guides/maid-of-honor-speech-examples-for-sister /guides/maid-of-honor-speech-as-a-sister 308
 /wedding-speech /guides 308
 /guide/wedding-speech /guides 308
+/new-wizard-2 /new-wizard 308
+/speech-wizard-2 /speech-wizard 308
+/new-home-2 / 308
+/old-home / 308
+/rebrand / 308
+/checkout /speech-wizard 308
+/submission-form /speech-wizard 308
+
+# Placeholders and section catch-alls
+/guides/:slug/examples /guides/:slug 308
+/tools/quote-finder/* /quotes 308
+/maid-of-honor-speech/* /guides 308
+/wedding-speech/* /guides 308
+/l/examples/* /examples 308

@@ -1,0 +1,21 @@
+---
+// Grey photo hero used on /quotes and every quote collection (as on the live Quote Finder).
+interface Props { kicker?: string; h1: string; sub?: string }
+const { kicker, h1, sub } = Astro.props;
+---
+<section class="qh">
+  {kicker && <p class="qh-kicker">{kicker}</p>}
+  <h1>{h1}</h1>
+  {sub && <p class="qh-sub">{sub}</p>}
+  <slot />
+</section>
+<style>
+  .qh {
+    background-image: linear-gradient(rgba(108, 118, 115, 0.89), rgba(108, 118, 115, 0.89)), url("/images/quote-finder-bg.webp");
+    background-size: cover; background-position: center; padding: 64px 16px 48px; text-align: center; color: #fff;
+  }
+  .qh-kicker { font-family: var(--f-mont); font-weight: 300; font-size: 16px; margin: 0 0 6px; }
+  h1 { font-family: var(--f-mont); font-weight: 700; font-size: 56px; line-height: 1.1; max-width: 900px; margin: 0 auto; text-wrap: balance; }
+  .qh-sub { font-family: var(--f-mont); font-size: 18px; line-height: 1.35; max-width: 760px; margin: 14px auto 0; }
+  @media (max-width: 768px) { h1 { font-size: 36px; } .qh-sub { font-size: 16px; } }
+</style>

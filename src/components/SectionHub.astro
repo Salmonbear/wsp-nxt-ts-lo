@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import StressedCta from "./StressedCta.astro";
+interface Props { title: string; description: string; h1: string; lede: string; items: { href: string; label: string; text: string }[] }
+const { title, description, h1, lede, items } = Astro.props;
+---
+<Base title={title} description={description} ogImage="/images/og-default.png" twitterCard="summary" bodyClass="page-article">
+  <section class="hub">
+    <h1>{h1}</h1>
+    <p class="lede">{lede}</p>
+    <ul class="hub-list">
+      {items.map((i) => (
+        <li><a href={i.href}><strong>{i.label}</strong><span>{i.text}</span></a></li>
+      ))}
+    </ul>
+  </section>
+  <div class="cta-wrap"><StressedCta /></div>
+</Base>
+<style>
+  .hub { max-width: 900px; margin: 0 auto; padding: 70px 16px 40px; font-family: var(--f-inter); }
+  h1 { font-weight: 700; font-size: 52px; line-height: 1; letter-spacing: -2px; color: var(--ink-85); margin-bottom: 14px; text-wrap: balance; }
+  .lede { font-size: 18px; line-height: 1.5; color: var(--ink-65); max-width: 640px; margin-bottom: 30px; }
+  .hub-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .hub-list a { display: block; height: 100%; background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); padding: 18px 20px; text-decoration: none; color: inherit; }
+  .hub-list a:hover { box-shadow: 0 0 0 2px var(--teal); }
+  .hub-list strong { display: block; font-size: 18px; line-height: 1.25; margin-bottom: 8px; color: #000; }
+  .hub-list span { display: block; font-size: 14px; line-height: 1.45; color: var(--ink-65); }
+  .cta-wrap { padding: 0 16px 18px; }
+  @media (max-width: 768px) { .hub { padding-top: 40px; } h1 { font-size: 36px; letter-spacing: -1px; } }
+</style>

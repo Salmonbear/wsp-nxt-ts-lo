@@ -22,8 +22,7 @@
     }
   ],
   "ratelimits": [
-    { "name": "RL_SPEECH", "namespace_id": "2901", "simple": { "limit": 3, "period": 60 } },
-    { "name": "RL_QUOTES", "namespace_id": "2902", "simple": { "limit": 10, "period": 60 } }
+    { "name": "RL_SPEECH", "namespace_id": "2901", "simple": { "limit": 3, "period": 60 } }
   ],
   "vars": {
     "PRICE_CENTS": "2900",

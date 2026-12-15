@@ -1,0 +1,7 @@
+---
+import SectionHub from "../../components/SectionHub.astro";
+import { SECTIONS } from "../../data/content";
+const s = SECTIONS.traditions;
+const items = s.pages.map((p) => ({ href: `${s.path}/${p.slug}`, label: p.h1, text: p.description }));
+---
+<SectionHub title="Celtic Wedding Traditions, Blessings and Symbols | Wedding Speech Pro" description="Celtic wedding traditions explained: handfasting, blessings, knot symbols and customs to bring into your ceremony." h1="Celtic wedding traditions" lede="Handfasting, blessings, knots and customs: what they mean and how couples use them today." items={items} />

@@ -1,0 +1,7 @@
+---
+import SectionHub from "../../components/SectionHub.astro";
+import { SECTIONS } from "../../data/content";
+const s = SECTIONS.examples;
+const items = s.pages.map((p) => ({ href: `${s.path}/${p.slug}`, label: p.h1, text: p.description }));
+---
+<SectionHub title="Wedding Speech Examples: Best Man, Maid of Honor, Father of the Bride | Wedding Speech Pro" description="Real wedding speech examples for the best man, maid of honor and father of the bride, with structures and lines to borrow." h1="Wedding speech examples" lede="Read how other people did it, then borrow the structure. Funny, heartfelt and short examples for every role." items={items} />

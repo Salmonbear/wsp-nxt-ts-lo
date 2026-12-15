@@ -4,7 +4,7 @@ www.weddingspeechpro.io: the marketing site and the speech product, replacing Pl
 
 - **Astro 7, `output: "static"`**: every page is prerendered into `dist/`.
 - **A small Worker (`worker/`) answers `/api/*` only**: speech generation (Claude Opus 5.5, the only AI call), Stripe Checkout ($29),
-  revisions, and the Quote Finder (served from D1). D1 database `weddingspeechpro` (`migrations/`) holds orders.
+  and revisions. No other page calls the Worker. D1 database `weddingspeechpro` (`migrations/`) holds orders.
 - **Cloudflare Workers static assets** serve `dist/` (`wrangler.jsonc`). `public/_redirects` holds the redirects,
   `src/pages/404.astro` becomes `dist/404.html` and is served with status 404 for unknown paths.
 - Content is copied verbatim from the live site (snapshot in `archive/2026-12-14/`). Guide article bodies are in
@@ -39,22 +39,23 @@ Notes for launch day:
   Cloudflare Redirect Rule (apex to `https://www.weddingspeechpro.io/$1`, 301/308) after launch. Every page also
   carries `<link rel="canonical">` to the www URL.
 
-## Pages
+## Pages and URLs (restructured 2026-12-15)
 
 | URL | Source |
 | --- | --- |
 | `/` | `src/pages/index.astro` |
-| `/guides` | `src/pages/guides.astro` |
-| `/guides/<slug>` (6 articles) | `src/pages/guides/[article].astro` + `src/content/articles/<slug>.html` |
-| `/speech-wizard` | `src/pages/speech-wizard.astro` (CTA to `/new-wizard`) |
-| `/new-wizard` | `src/pages/new-wizard.astro` (11-step questionnaire) |
-| `/tools/quote-finder` | `src/pages/tools/quote-finder.astro` |
-| `/privacy`, `/terms` | `src/pages/privacy.astro`, `src/pages/terms.astro` |
-| `/confirmation` | `src/pages/confirmation.astro` (post-checkout thank-you, noindex) |
+| `/guides`, `/guides/<slug>` (6) | `src/pages/guides*`, bodies in `src/content/articles/` |
+| `/quotes`, `/quotes/<slug>` (10: star-wars, harry-potter, disney, taylor-swift, shakespeare, best-friend, little-sister, thank-you, wedding-invitations, wedding-countdown) | `src/pages/quotes/` |
+| `/vows`, `/vows/<slug>` (6: celtic, irish, catholic, biblical, spanish, i-do-vs-repeat-after-me) | `src/pages/vows/` |
+| `/traditions`, `/traditions/<slug>` (4: celtic, celtic-knot-symbols, celtic-blessings, handfasting) | `src/pages/traditions/` |
+| `/examples`, `/examples/<slug>` (3: best-man-speech, maid-of-honor-speech, father-of-the-bride-speech) | `src/pages/examples/` |
+| `/speech-wizard`, `/new-wizard`, `/speech?id=` | speech product (below) |
+| `/privacy`, `/terms`, `/confirmation` | legal, old thank-you page (noindex) |
 
-Redirects (`public/_redirects`, 308 as live): `/wedding-speech/best-man` to `/guides/best-man-speech`,
-`/wedding-speech/maid-of-honor` to `/guides/maid-of-honor-speech`, plus two that point at targets that are empty on
-the live site as well (see below).
+Quotes, vows, traditions and examples were Plasmic CMS entries. The export is in `archive/2026-12-15-cms/`;
+`python3 scripts/cms-to-content.py` turns it into `src/data/content.json` (cleaned HTML, new slugs, links rewritten,
+scraped images dropped) and prints the old-to-new redirects. Pages are prerendered from that file: no database or
+AI call when a visitor loads them. Every old Plasmic URL 308s to its new home (`public/_redirects`).
 
 ## The speech product (rebuilt 2026-12-15)
 
@@ -67,8 +68,6 @@ the live site as well (see below).
 4. `/speech?id=…` (private link): draft 1 at once, drafts 2 and 3 ("A lighter take", "Short and sweet") written
    after payment, up to 15 rewrites ("funnier", "shorter", or free text) with version history, copy button,
    delivery tips.
-5. Quote Finder: `GET /api/quotes?topic=<slug>` reads ready-made quotes from D1 (no AI call). Content lives in
-   `scripts/quotes-seed.py`, which writes `migrations/0002_quotes.sql` and `src/data/quote-topics.ts`.
 
 Guards: rate limits (3 speech requests and 10 quote searches a minute per IP), Turnstile when keys are set,
 a daily cap on new drafts (`DAILY_CAP`, 300), and revision count claimed before each call.

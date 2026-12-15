@@ -1,0 +1,7 @@
+---
+import SectionHub from "../../components/SectionHub.astro";
+import { SECTIONS } from "../../data/content";
+const s = SECTIONS.vows;
+const items = s.pages.map((p) => ({ href: `${s.path}/${p.slug}`, label: p.h1, text: p.description }));
+---
+<SectionHub title="Wedding Vows: Traditional, Religious and Cultural Examples | Wedding Speech Pro" description="Wedding vow examples and guides: Celtic, Irish, Catholic, biblical and Spanish vows, and how to choose between repeat-after-me and I do." h1="Wedding vows" lede="Traditional words, religious vows and cultural favorites, with examples you can use as they are or make your own." items={items} />

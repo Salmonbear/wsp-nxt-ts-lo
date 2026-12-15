@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import QuotesHero from "../../components/QuotesHero.astro";
+import StressedCta from "../../components/StressedCta.astro";
+import { quotePages } from "../../data/content";
+// Replaces /tools/quote-finder (2026-12-15). The live search called a dead Bubble API; these are the
+// collections that were published from it, now prerendered.
+---
+<Base title="Wedding Speech Quotes, and How to Use Them | Wedding Speech Pro" description="Hand-picked quotes for wedding speeches and vows, from Shakespeare to Star Wars, each with advice on where it fits and an example line." ogImage="/images/og-quote-finder.png">
+  <QuotesHero kicker="Wedding Speech Toolkit" h1="Wedding Speech Quotes" sub="Tired of endless quote lists? Find the quotes you need and how best to use them." />
+  <section class="qi">
+    <ul class="qi-grid">
+      {quotePages.map((q) => (
+        <li>
+          <a href={`/quotes/${q.slug}`}>
+            <span class="qi-count">{q.cards.length} quotes</span>
+            <strong>{q.topic}</strong>
+            <em>"{q.cards[0].text}"</em>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <div class="cta-wrap"><StressedCta /></div>
+</Base>
+<style>
+  .qi { max-width: 1040px; margin: 0 auto; padding: 48px 16px 24px; font-family: var(--f-mont); }
+  .qi-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+  .qi-grid a { display: flex; flex-direction: column; gap: 8px; height: 100%; background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); padding: 20px 22px; text-decoration: none; color: #000; }
+  .qi-grid a:hover { box-shadow: 0 0 0 2px var(--teal); }
+  .qi-count { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 600; }
+  .qi-grid strong { font-size: 21px; line-height: 1.2; }
+  .qi-grid em { font-family: var(--f-rokkitt); font-size: 17px; line-height: 1.3; color: var(--ink-65); }
+  .cta-wrap { padding: 24px 16px 18px; }
+</style>

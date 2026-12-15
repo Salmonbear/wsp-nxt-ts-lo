@@ -1,0 +1,12 @@
+---
+import ArticlePage from "../../components/ArticlePage.astro";
+import { SECTIONS } from "../../data/content";
+
+const section = SECTIONS.vows;
+export function getStaticPaths() {
+  return SECTIONS.vows.pages.map((p) => ({ params: { slug: p.slug }, props: { page: p } }));
+}
+const { page } = Astro.props;
+const related = section.pages.filter((p) => p.slug !== page.slug).map((p) => ({ href: `${section.path}/${p.slug}`, label: p.h1 }));
+---
+<ArticlePage title={page.title.includes("Wedding Speech Pro") ? page.title : `${page.title} | Wedding Speech Pro`} description={page.description} kicker={section.kicker} kickerHref={section.path} h1={page.h1} html={page.html} related={related} />

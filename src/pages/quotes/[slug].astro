@@ -1,0 +1,60 @@
+---
+import Base from "../../layouts/Base.astro";
+import QuotesHero from "../../components/QuotesHero.astro";
+import StressedCta from "../../components/StressedCta.astro";
+import { quotePages, type QuotePage } from "../../data/content";
+
+export function getStaticPaths() {
+  return quotePages.map((q) => ({ params: { slug: q.slug }, props: { page: q } }));
+}
+const { page } = Astro.props as { page: QuotePage };
+const others = quotePages.filter((q) => q.slug !== page.slug);
+---
+<Base title={page.title} description={page.description} ogImage="/images/og-quote-finder.png">
+  <QuotesHero kicker="Wedding Speech Quotes" h1={page.h1} sub="The quotes you need, and how best to use them." />
+  <section class="qp">
+    {page.intro && <p class="qp-intro">{page.intro}</p>}
+    <ol class="qp-grid">
+      {page.cards.map((c) => (
+        <li class="qp-card">
+          <blockquote>
+            <p class="qp-text">"{c.text}"</p>
+            {c.source && <footer>{c.source}</footer>}
+          </blockquote>
+          {c.advice && <p class="qp-advice">{c.advice}</p>}
+          {c.example && (
+            <div class="qp-example">
+              <p class="qp-label">How to make it your own</p>
+              <p>{c.example}</p>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+    <nav class="qp-more" aria-label="More quote collections">
+      <h2>More wedding quotes</h2>
+      <ul>{others.map((o) => <li><a href={`/quotes/${o.slug}`}>{o.topic}</a></li>)}</ul>
+    </nav>
+  </section>
+  <div class="cta-wrap"><StressedCta /></div>
+</Base>
+<style>
+  .qp { max-width: 1060px; margin: 0 auto; padding: 44px 16px 24px; font-family: var(--f-mont); }
+  .qp-intro { max-width: 760px; margin: 0 auto 32px; font-size: 17px; line-height: 1.55; color: var(--ink-85); }
+  .qp-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .qp-card { background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  blockquote { margin: 0; background: #fdfcf0; padding: 10px 12px; border-radius: 6px; }
+  .qp-text { font-weight: 700; font-size: 20px; line-height: 1.25; margin: 0; }
+  blockquote footer { font-family: var(--f-merri), Georgia, serif; font-size: 12px; margin-top: 6px; }
+  blockquote footer::before { content: "- "; }
+  .qp-advice { font-size: 14.5px; line-height: 1.45; color: var(--ink-65); margin: 0; }
+  .qp-example { background: #f6f7f9; border-radius: 6px; padding: 14px 16px; margin-top: auto; }
+  .qp-example p { font-size: 14.5px; line-height: 1.45; margin: 0; }
+  .qp-label { font-weight: 700; color: #8a8a8a; margin-bottom: 4px !important; }
+  .qp-more { margin-top: 44px; }
+  .qp-more h2 { font-size: 22px; margin-bottom: 10px; }
+  .qp-more ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .qp-more a { display: inline-block; border: 1.5px solid #ddd; border-radius: 99px; padding: 7px 14px; text-decoration: none; color: #000; font-size: 14px; background: #fff; }
+  .qp-more a:hover { border-color: var(--teal); }
+  .cta-wrap { padding: 24px 16px 18px; }
+</style>

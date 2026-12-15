@@ -10,7 +10,6 @@ interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   RL_SPEECH: RateLimit;
-  RL_QUOTES: RateLimit;
   ANTHROPIC_API_KEY: string;
   ANTHROPIC_BASE_URL?: string; // tests only
   STRIPE_API_BASE?: string; // tests only
@@ -67,18 +66,6 @@ async function route(req: Request, url: URL, env: Env, ctx: ExecutionContext): P
 
   if (p === "/api/config" && req.method === "GET") {
     return json({ turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null, price: priceCents(env) / 100 });
-  }
-
-  // Quote Finder: ready-made quotes from D1, no AI call.
-  if (p === "/api/quotes" && req.method === "GET") {
-    const topic = clean(url.searchParams.get("topic"), 40);
-    if (!(await env.RL_QUOTES.limit({ key: ip })).success) return fail(429, "Too many searches. Try again in a minute.");
-    const t = await env.DB.prepare("SELECT label FROM quote_topics WHERE slug = ?").bind(topic).first<{ label: string }>();
-    if (!t) return fail(404, "Pick a topic from the list.");
-    const { results } = await env.DB.prepare("SELECT text, author, how_to_use FROM quotes WHERE topic = ? ORDER BY sort").bind(topic).all();
-    return new Response(JSON.stringify({ topic: t.label, quotes: results }), {
-      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" },
-    });
   }
 
   if (p === "/api/speech-request" && req.method === "POST") return createSpeech(req, url, env, ip);
