@@ -3,15 +3,15 @@
   "name": "weddingspeechpro",
   "compatibility_date": "2026-12-10",
   "compatibility_flags": ["nodejs_compat"],
-  // The Worker only answers /api/*; every other path is the static Astro build in ./dist
-  // (_redirects and 404.html included).
+  // The Worker sees every request: it 301s the bare domain to www and answers /api/*; everything
+  // else goes to the static Astro build in ./dist (_redirects and 404.html included) via env.ASSETS.
   "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": true
   },
   "d1_databases": [
     {

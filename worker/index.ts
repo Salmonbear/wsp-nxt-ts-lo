@@ -50,6 +50,11 @@ const fail = (status: number, error: string) => json({ error }, status);
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    // The bare domain 301s to www (as the Plasmic site did), path and query kept.
+    if (url.hostname === "weddingspeechpro.io") {
+      url.hostname = "www.weddingspeechpro.io";
+      return Response.redirect(url.toString(), 301);
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     try {
       return await route(req, url, env, ctx);
