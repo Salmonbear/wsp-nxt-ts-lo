@@ -3,8 +3,8 @@
 www.weddingspeechpro.io: the marketing site and the speech product, replacing Plasmic and Bubble (December 2026).
 
 - **Astro 7, `output: "static"`**: every page is prerendered into `dist/`.
-- **A small Worker (`worker/`) answers `/api/*` only**: speech generation (Claude Opus 5.5), Stripe Checkout ($29),
-  revisions and the Quote Finder. D1 database `weddingspeechpro` (`migrations/`) holds orders.
+- **A small Worker (`worker/`) answers `/api/*` only**: speech generation (Claude Opus 5.5, the only AI call), Stripe Checkout ($29),
+  revisions, and the Quote Finder (served from D1). D1 database `weddingspeechpro` (`migrations/`) holds orders.
 - **Cloudflare Workers static assets** serve `dist/` (`wrangler.jsonc`). `public/_redirects` holds the redirects,
   `src/pages/404.astro` becomes `dist/404.html` and is served with status 404 for unknown paths.
 - Content is copied verbatim from the live site (snapshot in `archive/2026-12-14/`). Guide article bodies are in
@@ -67,7 +67,8 @@ the live site as well (see below).
 4. `/speech?id=…` (private link): draft 1 at once, drafts 2 and 3 ("A lighter take", "Short and sweet") written
    after payment, up to 15 rewrites ("funnier", "shorter", or free text) with version history, copy button,
    delivery tips.
-5. Quote Finder: `GET /api/quotes` returns 5 quotes with how to use each.
+5. Quote Finder: `GET /api/quotes?topic=<slug>` reads ready-made quotes from D1 (no AI call). Content lives in
+   `scripts/quotes-seed.py`, which writes `migrations/0002_quotes.sql` and `src/data/quote-topics.ts`.
 
 Guards: rate limits (3 speech requests and 10 quote searches a minute per IP), Turnstile when keys are set,
 a daily cap on new drafts (`DAILY_CAP`, 300), and revision count claimed before each call.

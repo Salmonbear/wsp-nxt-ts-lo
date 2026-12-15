@@ -4,7 +4,7 @@
 // Checkout link ($29). After payment Stripe sends the buyer to /speech?id=..&session_id=..; we check
 // the session with Stripe, mark the order paid, write drafts 2 and 3, and allow revisions.
 // The full text of any draft never leaves the server until the order is paid.
-import { DRAFT_STYLES, findQuotes, reviseDraft, writeDraft, type DraftStyle, type SpeechAnswers } from "./ai";
+import { DRAFT_STYLES, reviseDraft, writeDraft, type DraftStyle, type SpeechAnswers } from "./ai";
 
 interface Env {
   ASSETS: Fetcher;
@@ -69,12 +69,16 @@ async function route(req: Request, url: URL, env: Env, ctx: ExecutionContext): P
     return json({ turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null, price: priceCents(env) / 100 });
   }
 
+  // Quote Finder: ready-made quotes from D1, no AI call.
   if (p === "/api/quotes" && req.method === "GET") {
-    const topic = clean(url.searchParams.get("topic"), 120);
-    const type = clean(url.searchParams.get("type"), 60);
-    if (!topic || !type) return fail(400, "Tell us a topic and a speech type.");
+    const topic = clean(url.searchParams.get("topic"), 40);
     if (!(await env.RL_QUOTES.limit({ key: ip })).success) return fail(429, "Too many searches. Try again in a minute.");
-    return json({ quotes: await findQuotes(ai(env), topic, type) });
+    const t = await env.DB.prepare("SELECT label FROM quote_topics WHERE slug = ?").bind(topic).first<{ label: string }>();
+    if (!t) return fail(404, "Pick a topic from the list.");
+    const { results } = await env.DB.prepare("SELECT text, author, how_to_use FROM quotes WHERE topic = ? ORDER BY sort").bind(topic).all();
+    return new Response(JSON.stringify({ topic: t.label, quotes: results }), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" },
+    });
   }
 
   if (p === "/api/speech-request" && req.method === "POST") return createSpeech(req, url, env, ip);

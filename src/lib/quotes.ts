@@ -1,14 +1,6 @@
 /**
- * Quote Finder search.
- *
- * History: the Plasmic site called a Bubble workflow
- * (GET app.weddingspeechpro.io/api/1.1/wf/quotable?prompt=...) with a bearer token baked into
- * the page. That endpoint has returned 401 since the Bubble API left the plan, so live users
- * saw "Error fetching data". Nothing is sent to Bubble from here, and no key belongs in this file.
- *
- * TODO(backend): implement GET /api/quotes?topic=&type= (e.g. a Worker route) returning
- *   { quotes: [{ text, author, how_to_use }, ...] }   // 5 items
- * Until it exists this request 404s and the page shows the "being upgraded" message.
+ * Quote Finder search: GET /api/quotes?topic=<slug> returns ready-made quotes from D1
+ * (seeded by scripts/quotes-seed.py). No AI call. The old Bubble endpoint is gone.
  */
 export interface Quote {
   text: string;
@@ -16,16 +8,9 @@ export interface Quote {
   how_to_use: string;
 }
 
-export const SPEECH_TYPES = [
-  "Best Man Speech",
-  "Maid of Honor Speech",
-  "Parent of the Bride Speech",
-  "Parent of the Groom Speech",
-  "Groom's Speech",
-] as const;
 
-export async function fetchQuotes(topic: string, type: string, signal?: AbortSignal): Promise<Quote[]> {
-  const url = `/api/quotes?topic=${encodeURIComponent(topic)}&type=${encodeURIComponent(type)}`;
+export async function fetchQuotes(topic: string, signal?: AbortSignal): Promise<Quote[]> {
+  const url = `/api/quotes?topic=${encodeURIComponent(topic)}`;
   const res = await fetch(url, { headers: { Accept: "application/json" }, signal });
   if (!res.ok) throw new Error(`quotes: HTTP ${res.status}`);
   const data: unknown = await res.json();
