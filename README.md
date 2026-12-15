@@ -51,6 +51,8 @@ Notes for launch day:
 | `/tools/quote-finder` | `src/pages/tools/quote-finder.astro` |
 | `/privacy`, `/terms` | `src/pages/privacy.astro`, `src/pages/terms.astro` |
 | `/confirmation` | `src/pages/confirmation.astro` (post-checkout thank-you, noindex) |
+| `/l/best-man` | `src/pages/l/best-man.astro` + `src/components/LandingPage.astro` (paid-ad landing page, CTAs to `/new-wizard`) |
+| `/l/maid-of-honor` | `src/pages/l/maid-of-honor.astro` + `src/components/LandingPage.astro` (paid-ad landing page, CTAs to `/new-wizard`) |
 
 Redirects (`public/_redirects`, 308 as live): `/wedding-speech/best-man` to `/guides/best-man-speech`,
 `/wedding-speech/maid-of-honor` to `/guides/maid-of-honor-speech`, plus two that point at targets that are empty on

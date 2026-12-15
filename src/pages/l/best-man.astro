@@ -1,0 +1,40 @@
+---
+import Base from "../../layouts/Base.astro";
+import LandingPage from "../../components/LandingPage.astro";
+// Paid-ad landing page. Live (Plasmic) has no <title>; the description is the live one (it is the home page's).
+---
+<Base
+  title="Best Man Speech in Minutes | Wedding Speech Pro"
+  description="Craft heartfelt, witty wedding speeches effortlessly with AI assistance - no research required!"
+  ogImage="/images/og-default.png"
+  bodyClass="page-home"
+>
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&display=swap" />
+  <LandingPage
+    titleTop="Nail Your"
+    titleBottom="Best Man Speech"
+    hero="/images/l/best-man-hero.webp"
+    heroPos="50% 0%"
+    reviewsSub="Over 5000 speeches created and counting..."
+    reviews={[
+      {
+        text: "\"I was sweating bullets before I found this. My speech ended up getting more laughs (and tears) than I ever imagined!\"",
+        textMobile: "\"This site's a total lifesaver. I just couldn't get my thoughts together...But the service and speech gave me so much confidence.\"",
+        who: "Steve, Best Friend",
+      },
+      { text: "\"Couldn’t have pulled off my best man duties without this. The speech practically wrote itself and totally nailed the groom’s personality\"", who: "Wale, Brother" },
+      { text: "\"I’d have been stuck with a bunch of lame jokes if not for this service. Everyone was impressed, especially my buddy’s new in-laws\"", who: "Tony, Childhood Friend" },
+    ]}
+    noResearchImg="/images/l/best-man-no-research.webp"
+    noResearchWidth={1408}
+    noResearchHeight={768}
+    noResearchPos="16% 50%"
+    noResearchPosMobile="36% 50%"
+    feelingsTitle="Your Feelings, Our Expertise"
+    examples={[
+      { quote: "She spent six months teaching him the difference between burgundy and maroon for the wedding planning. He spent six months pretending to learn. That's what I call true love...", label: "Best Man Speech", img: "/images/l/best-man-example-1.webp" },
+      { quote: "Let’s raise a glass to the guy who finally found someone willing to tolerate his endless sports stats. May she remain patient, and may his team finally win.", label: "Best Man Speech", img: "/images/l/best-man-example-2.webp" },
+      { quote: "We’ve laughed through road trips, late-night tacos, and questionable karaoke. I’m honored to stand by you today as you start your biggest adventure yet", label: "Best Man Speech", img: "/images/l/best-man-example-3.webp" },
+    ]}
+  />
+</Base>
