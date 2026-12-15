@@ -1,9 +1,39 @@
 ---
 import Base from "../layouts/Base.astro";
-import PrivacyText from "../components/PrivacyText.astro";
-// Live /terms (2026-12-14) is titled "Terms and Conditions" but shows the Privacy Policy text.
-// Reproduced as-is; no terms text exists to copy. See README "Needs a decision".
+// Written 2026-12-15 for the rebuilt speech product (one-time $29, AI drafts, Stripe checkout).
+// The Plasmic /terms page showed the privacy policy instead. Simon to review before launch.
+const sections: [string, string][] = [
+  ["1. Who we are", "WeddingSpeechPro.io (\"we\", \"our\", or \"us\") writes wedding speech drafts from the answers you give us. By using the site or buying speeches you agree to these terms."],
+  ["2. What you buy", "For a one-time payment of $29 (USD) you get three speech drafts written from your answers, a private page where you can read, copy and refine them, and the ability to ask for revisions on that page. There is no subscription and nothing renews."],
+  ["3. How the drafts are written", "Drafts are written with the help of AI, from the details you provide. They are a starting point: read them through, check every name, date and story, and make them sound like you. You are responsible for the speech you give."],
+  ["4. Your answers", "Only tell us stories you are comfortable sharing, and do not include anything about other people that they would not want said in public. You keep the rights to your stories and to the finished speech. Our Privacy Policy explains how we handle what you send us."],
+  ["5. Payment", "Payments are processed by Stripe. We never see or store your full card details."],
+  ["6. Money-back guarantee", "If you are not happy with your speeches, email us within 30 days of purchase and we will refund you in full. No forms, no argument."],
+  ["7. Fair use", "Please do not use the site to write content that is abusive, defamatory or unlawful, or try to overload or misuse our tools. We may refuse or end access for anyone who does."],
+  ["8. Liability", "We work hard to make the drafts good, but we provide them as they are. To the extent the law allows, our total liability to you is limited to the amount you paid us."],
+  ["9. Changes", "We may update these terms from time to time. The version on this page is the one that applies."],
+  ["10. Contact", "Questions about these terms: hello@weddingspeechpro.io"],
+];
 ---
-<Base title="WSP | Terms and Conditions" ogImage="/images/og-default.png">
-  <PrivacyText />
+<Base title="Terms and Conditions | Wedding Speech Pro" description="The terms for using WeddingSpeechPro.io and buying wedding speech drafts." ogImage="/images/og-default.png">
+  <section class="legal">
+    <h1>Terms and Conditions</h1>
+    <div class="legal-body">
+      <p class="pre">{"Terms and Conditions for WeddingSpeechPro.io\n\nLast updated: 15 December 2026"}</p>
+      {sections.map(([h, t]) => (
+        <>
+          <h2>{h}</h2>
+          <p class="pre">{t}</p>
+        </>
+      ))}
+    </div>
+  </section>
 </Base>
+<style>
+  .legal { max-width: 800px; margin: 0 auto; padding: 108px 16px 200px; font-family: var(--f-inter); color: #000; }
+  h1 { font-size: 26px; line-height: 1.1; font-weight: 700; margin-bottom: 16px; }
+  .legal-body { font-size: 16px; line-height: 1.1; }
+  .legal-body p { margin: 0 0 17.6px; }
+  h2 { font-size: 16px; line-height: 1.1; font-weight: 700; margin: 17.6px 0 17.6px; }
+  @media (max-width: 768px) { .legal { padding: 48px 16px 80px; } }
+</style>

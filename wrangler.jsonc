@@ -2,11 +2,34 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "weddingspeechpro",
   "compatibility_date": "2026-12-10",
-  // Static site: no Worker script, only assets built by `astro build`.
-  // _redirects and 404.html live in dist/ (copied from public/ and src/pages/404.astro).
+  "compatibility_flags": ["nodejs_compat"],
+  // The Worker only answers /api/*; every other path is the static Astro build in ./dist
+  // (_redirects and 404.html included).
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "weddingspeechpro",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    { "name": "RL_SPEECH", "namespace_id": "2901", "simple": { "limit": 3, "period": 60 } },
+    { "name": "RL_QUOTES", "namespace_id": "2902", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    "PRICE_CENTS": "2900",
+    "DAILY_CAP": "300"
+  },
+  "observability": { "enabled": true }
+  // Secrets (wrangler secret put / sitekit): ANTHROPIC_API_KEY, STRIPE_SECRET_KEY,
+  // TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY. Local dev: .dev.vars.
 }

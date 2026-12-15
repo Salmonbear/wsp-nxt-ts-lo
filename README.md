@@ -1,9 +1,10 @@
-# Wedding Speech Pro: marketing site
+# Wedding Speech Pro
 
-Static Astro rebuild of www.weddingspeechpro.io, replacing the Plasmic-hosted site (December 2026).
-The paid product lives elsewhere (app.weddingspeechpro.io, Tally forms); this repo is only the marketing site.
+www.weddingspeechpro.io: the marketing site and the speech product, replacing Plasmic and Bubble (December 2026).
 
-- **Astro 7, `output: "static"`**, no adapter, no server code. Every page is prerendered into `dist/`.
+- **Astro 7, `output: "static"`**: every page is prerendered into `dist/`.
+- **A small Worker (`worker/`) answers `/api/*` only**: speech generation (Claude Opus 5.5), Stripe Checkout ($29),
+  revisions and the Quote Finder. D1 database `weddingspeechpro` (`migrations/`) holds orders.
 - **Cloudflare Workers static assets** serve `dist/` (`wrangler.jsonc`). `public/_redirects` holds the redirects,
   `src/pages/404.astro` becomes `dist/404.html` and is served with status 404 for unknown paths.
 - Content is copied verbatim from the live site (snapshot in `archive/2026-12-14/`). Guide article bodies are in
@@ -18,7 +19,8 @@ Needs Node >= 22.23.4 (Astro 7 refuses older). On this server: `export PATH=/opt
 npm install
 npm run dev        # Astro dev server, http://localhost:4321
 npm run build      # writes dist/
-npm run preview    # serves dist/ through wrangler (same as production), http://127.0.0.1:8788
+npm run preview    # Worker + dist/ through wrangler (same as production), http://127.0.0.1:8788
+npx wrangler d1 migrations apply weddingspeechpro --local   # once, before the first preview
 ```
 
 Rebuild before `npm run preview` picks up changes (stop it first; it can cache a half-written dist/).
@@ -54,17 +56,26 @@ Redirects (`public/_redirects`, 308 as live): `/wedding-speech/best-man` to `/gu
 `/wedding-speech/maid-of-honor` to `/guides/maid-of-honor-speech`, plus two that point at targets that are empty on
 the live site as well (see below).
 
-## Backends not wired yet
+## The speech product (rebuilt 2026-12-15)
 
-Both interactive tools used Bubble workflows on app.weddingspeechpro.io with a bearer token embedded in the page.
-Those endpoints return 401 and nothing here calls Bubble. Each tool now calls a same-origin endpoint that does not
-exist yet, and shows an honest "being upgraded" message when it fails:
+1. `/new-wizard`: seven short steps (you, who it's for, three words each, how you know them, stories with
+   prompts, tone and length, email). Answers autosave in the browser.
+2. `POST /api/speech-request` writes draft 1 with Claude and stores it. The browser only ever gets its
+   opening (about a third); the rest stays on the server until payment.
+3. Stripe Checkout, $29 (`PRICE_CENTS`). Success returns to `/speech?id=…&session_id=…`; the Worker checks the
+   session with Stripe (paid, and `client_reference_id` matches) before unlocking.
+4. `/speech?id=…` (private link): draft 1 at once, drafts 2 and 3 ("A lighter take", "Short and sweet") written
+   after payment, up to 15 rewrites ("funnier", "shorter", or free text) with version history, copy button,
+   delivery tips.
+5. Quote Finder: `GET /api/quotes` returns 5 quotes with how to use each.
 
-- Quote Finder: `fetchQuotes(topic, type)` in `src/lib/quotes.ts` calls `GET /api/quotes?topic=&type=`, expecting
-  `{ quotes: [{ text, author, how_to_use }] }` (5 items). Results render as text, never HTML. The email box under
-  the results calls `saveQuoteEmail()`, a no-op until an endpoint exists (no fake success message).
-- Speech wizard: `submitSpeechRequest(data)` in `src/lib/speech.ts` POSTs JSON to `/api/speech-request`, expecting
-  `{ truncatedSpeech, checkoutURL }`.
+Guards: rate limits (3 speech requests and 10 quote searches a minute per IP), Turnstile when keys are set,
+a daily cap on new drafts (`DAILY_CAP`, 300), and revision count claimed before each call.
+
+Secrets (set once, never commit): `npx wrangler secret put ANTHROPIC_API_KEY`, `… STRIPE_SECRET_KEY`.
+sitekit sets the Turnstile pair. Tests can point `ANTHROPIC_BASE_URL` and `STRIPE_API_BASE` at mocks.
+
+Not built yet: emailing the private link (Stripe's receipt is the only email today).
 
 ## Trackers removed 2026-12-14
 

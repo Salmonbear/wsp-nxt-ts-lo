@@ -1,7 +1,8 @@
 # Redirects carried over from the Plasmic site (status codes and targets as live on 2026-12-14).
 /wedding-speech/best-man /guides/best-man-speech 308
 /wedding-speech/maid-of-honor /guides/maid-of-honor-speech 308
-# The next two point where the live site points, but those targets are empty/404 pages on the live
-# site too. Kept as-is pending a decision (README "Needs a decision").
-/maid-of-honor-speech/examples-for-sister /guides/maid-of-honor-speech-examples-for-sister 308
-/wedding-speech /guide/wedding-speech 308
+# These two pointed at empty pages on the Plasmic site; now they go to the real guides (2026-12-15).
+/maid-of-honor-speech/examples-for-sister /guides/maid-of-honor-speech-as-a-sister 308
+/guides/maid-of-honor-speech-examples-for-sister /guides/maid-of-honor-speech-as-a-sister 308
+/wedding-speech /guides 308
+/guide/wedding-speech /guides 308

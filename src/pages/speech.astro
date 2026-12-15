@@ -1,0 +1,212 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/app.css";
+// Private speech page: /speech?id=<uuid>[&session_id=cs_...]. Data comes from /api/speech/:id.
+// Before payment the API sends only the opening of draft 1; after payment, every draft.
+---
+<Base title="Your speech | Wedding Speech Pro" twitterCard="summary" footer={false} noindex>
+  <div class="app"><div class="app-wrap">
+    <section class="card writing" id="loading">
+      <div class="pen" aria-hidden="true"></div>
+      <p class="writing-step">Opening your speech...</p>
+    </section>
+
+    <section class="card" id="missing" hidden>
+      <h1 class="q-title">We couldn't find that speech.</h1>
+      <p class="q-help">Check the link in your email or receipt. If you paid and can't get in, email hello@weddingspeechpro.io and we'll sort it out.</p>
+      <a class="btn btn-yellow" href="/new-wizard">Start a new speech</a>
+    </section>
+
+    <section id="locked" hidden>
+      <h1 class="q-title" id="locked-title">Here's how your speech opens.</h1>
+      <p class="q-help">The rest of it, and two more drafts, are ready to unlock.</p>
+      <div class="paper faded" id="locked-preview"></div>
+      <div class="card unlock">
+        <h2>Unlock your speeches</h2>
+        <p class="price">$29</p>
+        <p class="price-note">One-time payment. No subscription.</p>
+        <a class="btn btn-yellow" id="locked-checkout" href="#">Get my speeches</a>
+        <ul class="ticks">
+          <li><strong>This full speech</strong>, plus a lighter take and a short-and-sweet version</li>
+          <li><strong>Up to 15 rewrites:</strong> "make it funnier", "shorter", "mention the dog"</li>
+          <li><strong>Delivery tips</strong> and timing for each draft</li>
+          <li><strong>100% money-back guarantee.</strong> Not happy? Email us within 30 days.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="full" hidden>
+      <div class="banner" id="paid-banner" hidden>Payment received. Thank you! <strong>Bookmark this page</strong>: it's your private link to your speeches, and every change you make is saved here.</div>
+      <h1 class="q-title" id="full-title">Your speech</h1>
+      <p class="q-help">Read each draft out loud, pick the one that sounds most like you, then make it yours.</p>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="paper" id="speech" role="tabpanel" tabindex="0"></div>
+      <div class="paper-meta" id="meta"></div>
+      <div class="tools">
+        <div class="versions"><button type="button" class="icon-btn" id="v-prev" aria-label="Previous version">&larr;</button><span id="v-label"></span><button type="button" class="icon-btn" id="v-next" aria-label="Next version">&rarr;</button></div>
+        <button type="button" class="icon-btn" id="copy">Copy speech</button>
+      </div>
+
+      <div class="card revise">
+        <h3>Make it yours</h3>
+        <p class="q-help" style="margin-bottom:12px">Tell us what to change and we'll rewrite this draft. Your earlier versions stay here. <span id="revs-left"></span></p>
+        <div class="chips" id="quick">
+          <button type="button" class="chip" data-ask="Make it funnier, without losing the heartfelt ending.">Funnier</button>
+          <button type="button" class="chip" data-ask="Make it more heartfelt and sincere.">More heartfelt</button>
+          <button type="button" class="chip" data-ask="Make it about a third shorter. Keep the best lines.">Shorter</button>
+          <button type="button" class="chip" data-ask="Make it a bit longer, with more detail in the stories.">Longer</button>
+          <button type="button" class="chip" data-ask="Use simpler words and shorter sentences so it's easier to say out loud.">Easier to say</button>
+          <button type="button" class="chip" data-ask="Give it a stronger, more memorable opening line.">Better opening</button>
+        </div>
+        <form class="revise-row" id="revise-form">
+          <label class="visually-hidden" for="ask">What should we change?</label>
+          <input type="text" id="ask" maxlength="600" placeholder="e.g. Mention that they met at a wedding, and cut the camping story" />
+          <button type="submit" class="btn btn-dark" id="ask-go">Rewrite</button>
+        </form>
+        <p class="field-err" id="revise-err" role="alert" hidden style="margin-top:10px"></p>
+      </div>
+
+      <div class="card coach">
+        <h2>Before the big day</h2>
+        <ol>
+          <li><strong>Read it out loud three times.</strong> Anything you trip over, change. If it doesn't sound like you, it isn't finished.</li>
+          <li><strong>Check every name and detail.</strong> The drafts only use what you told us, but you know the facts best.</li>
+          <li><strong>Print it big.</strong> 16pt or larger, double-spaced, on cards or paper. Don't read from your phone.</li>
+          <li><strong>Slow down.</strong> Nerves speed everyone up. Pause after a laugh and before the toast.</li>
+          <li><strong>Look up for the important lines,</strong> especially when you talk to the couple directly.</li>
+          <li><strong>Raise your glass before the last line,</strong> so the room is ready to toast with you.</li>
+        </ol>
+      </div>
+    </section>
+  </div></div>
+</Base>
+
+<script>
+  type Draft = { style: string; label: string; versions: string[] };
+  const $ = (id: string) => document.getElementById(id)!;
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id") ?? "";
+  const sessionId = params.get("session_id");
+  let drafts: Draft[] = [];
+  let current = 0;
+  const shown: number[] = [];
+  let generating = false;
+  let busy = false;
+
+  const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+
+  function render() {
+    const tabs = $("tabs");
+    tabs.replaceChildren();
+    const labels = ["Your speech", "A lighter take", "Short and sweet"];
+    labels.forEach((label, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(i === current));
+      const ready = !!drafts[i];
+      b.disabled = !ready;
+      b.textContent = ready ? drafts[i].label : `${label} (writing...)`;
+      b.onclick = () => { current = i; render(); };
+      tabs.appendChild(b);
+    });
+    const d = drafts[current];
+    if (!d) return;
+    const v = shown[current] ?? d.versions.length - 1;
+    const text = d.versions[v];
+    $("speech").textContent = text;
+    const w = words(text);
+    $("meta").textContent = `${w} words · about ${Math.max(1, Math.round(w / 130))} min out loud`;
+    $("v-label").textContent = `Version ${v + 1} of ${d.versions.length}`;
+    ($("v-prev") as HTMLButtonElement).disabled = v === 0;
+    ($("v-next") as HTMLButtonElement).disabled = v === d.versions.length - 1;
+  }
+
+  async function load() {
+    if (!/^[0-9a-f-]{36}$/.test(id)) { $("loading").hidden = true; $("missing").hidden = false; return; }
+    const q = sessionId ? `?session_id=${encodeURIComponent(sessionId)}` : "";
+    const res = await fetch(`/api/speech/${id}${q}`);
+    if (!res.ok) { $("loading").hidden = true; $("missing").hidden = false; return; }
+    const s = await res.json();
+    $("loading").hidden = true;
+    if (!s.paid) {
+      $("locked").hidden = false;
+      $("locked-preview").textContent = s.preview;
+      ($("locked-checkout") as HTMLAnchorElement).href = s.checkoutURL;
+      $("locked-title").textContent = `Here's how your speech for ${s.recipientName} opens.`;
+      return;
+    }
+    if (sessionId) { $("paid-banner").hidden = false; history.replaceState(null, "", `/speech?id=${id}`); }
+    $("full").hidden = false;
+    $("full-title").textContent = `Your ${s.role.toLowerCase()} speech for ${s.recipientName} and ${s.partnerName}`;
+    drafts = s.drafts;
+    $("revs-left").textContent = `${s.revisionsLeft} rewrites left.`;
+    render();
+    if (drafts.length < 3 && !generating) finish(s.generating);
+  }
+
+  async function finish(alreadyRunning: boolean) {
+    generating = true;
+    try {
+      if (!alreadyRunning) await fetch(`/api/speech/${id}/finish`, { method: "POST" });
+      // Poll until drafts 2 and 3 are saved (covers a dropped connection or another tab).
+      for (let i = 0; i < 40 && drafts.length < 3; i++) {
+        const s = await (await fetch(`/api/speech/${id}`)).json();
+        drafts = s.drafts;
+        render();
+        if (drafts.length >= 3) break;
+        if (s.status === "paid" && i > 0) { await fetch(`/api/speech/${id}/finish`, { method: "POST" }); continue; }
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    } finally {
+      generating = false;
+    }
+  }
+
+  $("v-prev").onclick = () => { const d = drafts[current]; shown[current] = Math.max(0, (shown[current] ?? d.versions.length - 1) - 1); render(); };
+  $("v-next").onclick = () => { const d = drafts[current]; shown[current] = Math.min(d.versions.length - 1, (shown[current] ?? d.versions.length - 1) + 1); render(); };
+  $("copy").onclick = async () => {
+    const text = $("speech").textContent ?? "";
+    try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents($("speech")); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); }
+    setTimeout(() => ($("copy").textContent = "Copy speech"), 2000);
+  };
+
+  async function revise(instruction: string) {
+    if (busy || !instruction.trim()) return;
+    busy = true;
+    const go = $("ask-go") as HTMLButtonElement;
+    const err = $("revise-err");
+    err.hidden = true;
+    go.disabled = true;
+    go.textContent = "Rewriting...";
+    $("speech").style.opacity = "0.45";
+    try {
+      const res = await fetch(`/api/speech/${id}/revise`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draft: current, instruction }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "That didn't work. Please try again.");
+      drafts[current].versions.push(body.text);
+      shown[current] = drafts[current].versions.length - 1;
+      $("revs-left").textContent = `${body.revisionsLeft} rewrites left.`;
+      ($("ask") as HTMLInputElement).value = "";
+      render();
+    } catch (e) {
+      err.textContent = (e as Error).message;
+      err.hidden = false;
+    } finally {
+      busy = false;
+      go.disabled = false;
+      go.textContent = "Rewrite";
+      $("speech").style.opacity = "";
+    }
+  }
+  $("quick").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-ask]"); if (b) revise(b.dataset.ask!); });
+  $("revise-form").addEventListener("submit", (e) => { e.preventDefault(); revise(($("ask") as HTMLInputElement).value); });
+
+  load().catch(() => { $("loading").hidden = true; $("missing").hidden = false; });
+</script>

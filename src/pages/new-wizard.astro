@@ -1,263 +1,329 @@
 ---
 import Base from "../layouts/Base.astro";
-// Live /new-wizard has no <title> or description and no footer; kept that way.
-// Steps and copy are verbatim from the Plasmic page (2026-12-14). Step 0 is the intro; steps 1-10 are
-// questions. The Plasmic page also defined an 11th question ("Is there any key message you want your
-// speech to get across?") that no button could reach; it is left out, as users never saw it.
-const questions = [
-  { name: "firstName", label: "Right, lets start with your first name", kind: "input", type: "text", autocomplete: "given-name" },
-  { name: "userEmail", label: "Great, now what's your email address?", kind: "input", type: "email", autocomplete: "email" },
-  { name: "weddingSpeechType", label: "What type of speech are you giving?", kind: "input", type: "text" },
-  { name: "recipientType", label: "Who will your speech be mainly addressed to?", kind: "select" },
-  { name: "recipientName", label: "Thanks. And what's their first name?", kind: "input", type: "text" },
-  { name: "recipientDescription", label: "How would you describe them in 3 words?", kind: "input", type: "text" },
-  { name: "partnerName", label: "What's the name of their partner", kind: "input", type: "text" },
-  { name: "describePartner3words", label: "How would you describe their partner, in 3 words?", kind: "input", type: "text" },
-  { name: "firstMetfPartner", label: "When did you meet their partner? What was your first impression?", kind: "textarea" },
-  { name: "storiesAboutRecipient", label: "Tell us stories about ", kind: "input", type: "text", help: "Tell us 1 to 3 stories and let us know why they're special to include in the speech." },
-] as const;
+import "../styles/app.css";
+// Speech Wizard, rebuilt 2026-12-15. Replaces the Plasmic/Bubble questionnaire.
+// Answers -> POST /api/speech-request (worker/index.ts) -> draft 1 opening + Stripe checkout ($29).
+const roles = ["Best man", "Maid of honor", "Father of the bride", "Mother of the bride", "Parent of the groom", "Groom", "Bride", "Brother or sister", "Friend"];
+const prompts = [
+  "A time they had my back:",
+  "The most 'them' thing they've ever done:",
+  "When I knew [partner] was the one for them:",
+  "A trip or night out we still talk about:",
+  "Something they taught me:",
+];
+
 ---
-<Base twitterCard="summary" footer={false}>
-  <section class="wz" id="wz">
-    <ol class="wz-steps" id="wz-steps" aria-label="Progress">
-      {Array.from({ length: 11 }, (_, i) => (
-        <li><button type="button" class="wz-dot" data-step={i} aria-label={`Step ${i + 1}`}><span>{i + 1}</span></button></li>
-      ))}
-    </ol>
-
-    <div class="wz-intro" data-panel="0">
-      <p>Ready to nail your speech? Lets get started! </p>
-      <button type="button" class="wz-btn wz-blue" id="wz-start">Let's Go!</button>
+<Base title="Speech Wizard | Wedding Speech Pro" description="Answer a few questions and we'll write your wedding speech around your own stories." twitterCard="summary" footer={false} noindex>
+  <div class="app"><div class="app-wrap">
+    <div class="progress" id="progress" hidden>
+      <div class="progress-bar"><span id="progress-fill"></span></div>
+      <span id="progress-text"></span>
     </div>
 
-    <form id="wz-form" novalidate>
-      {questions.map((q, i) => (
-        <div class="wz-q" data-panel={i + 1} hidden>
-          <label for={`wz-${q.name}`} id={`wz-label-${q.name}`}>{q.label}</label>
-          {q.kind === "input" && (
-            <input id={`wz-${q.name}`} name={q.name} type={q.type} required autocomplete={"autocomplete" in q ? q.autocomplete : "off"} />
-          )}
-          {q.kind === "textarea" && <textarea id={`wz-${q.name}`} name={q.name} rows="4" required />}
-          {q.kind === "select" && (
-            <div class="wz-select">
-              <select id={`wz-${q.name}`} name={q.name} required>
-                <option value="" selected disabled hidden>Select...</option>
-                <option value="bride">Bride</option>
-                <option value="Groom">Groom</option>
-              </select>
-            </div>
-          )}
-          {"help" in q && <p class="wz-help">{q.help}</p>}
-          <p class="wz-err" role="alert" hidden>This field is required</p>
+    <form id="wz" novalidate>
+      <section class="card" data-step="0">
+        <h1 class="q-title">Let's write your speech together.</h1>
+        <p class="q-help">A few questions about you, the couple and your stories. It takes about five minutes, and your answers save as you go, so you can come back to it.</p>
+        <div class="tip">The best speeches are built on real stories. Have one or two in mind? Perfect. Not sure yet? We'll give you prompts when we get there.</div>
+        <div class="nav-row"><span></span><button type="button" class="btn btn-yellow" data-next>Let's go</button></div>
+      </section>
+
+      <section class="card" data-step="1" hidden>
+        <h2 class="q-title">First, who's giving the speech?</h2>
+        <p class="q-help">So we can write it in your voice.</p>
+        <label class="field"><span>Your first name</span><input type="text" name="firstName" autocomplete="given-name" required /></label>
+        <div class="field"><span>Which speech are you giving?</span></div>
+        <div class="chips" data-chips="role">{roles.map((r) => <button type="button" class="chip" data-value={r} aria-pressed="false">{r}</button>)}</div>
+        <label class="field"><span>Something else? <small>(optional)</small></span><input type="text" name="roleOther" placeholder="e.g. Uncle of the groom" /></label>
+      </section>
+
+      <section class="card" data-step="2" hidden>
+        <h2 class="q-title">Who are you speaking about?</h2>
+        <p class="q-help">The person you're closest to. Their partner comes next.</p>
+        <label class="field"><span>Their first name</span><input type="text" name="recipientName" required /></label>
+        <label class="field"><span>Who are they to you?</span><input type="text" name="relationship" placeholder="e.g. my little brother, my best friend since college" required /></label>
+        <label class="field"><span>Their partner's first name</span><input type="text" name="partnerName" required /></label>
+      </section>
+
+      <section class="card" data-step="3" hidden>
+        <h2 class="q-title">Three words each.</h2>
+        <p class="q-help">Don't overthink it. The first words that come to mind are usually the truest.</p>
+        <label class="field"><span data-label="recipientWords">Describe them in three words</span><input type="text" name="recipientWords" placeholder="e.g. loyal, chaotic, generous" required /></label>
+        <label class="field"><span data-label="partnerWords">Describe their partner in three words</span><input type="text" name="partnerWords" placeholder="e.g. calm, kind, hilarious" required /></label>
+      </section>
+
+      <section class="card" data-step="4" hidden>
+        <h2 class="q-title" data-label="history">How do you know them?</h2>
+        <p class="q-help">How long you've known each other and how you met. A sentence or two is plenty.</p>
+        <label class="field"><span class="visually-hidden">How you know them</span><textarea name="history" placeholder="e.g. We met on the first day of school when he stole my seat. 22 years later he's still doing it." required></textarea></label>
+        <label class="field"><span data-label="partnerStory">What did you first think of their partner? <small>(optional)</small></span><textarea name="partnerStory" placeholder="Your first impression, how the couple met, or the moment you knew they were right together."></textarea></label>
+      </section>
+
+      <section class="card" data-step="5" hidden>
+        <h2 class="q-title">Now the good part: your stories.</h2>
+        <p class="q-help">One to three stories. This is what makes the speech yours.</p>
+        <div class="tip"><strong>What makes a good story?</strong> Be specific: where you were, what happened, what was said. Then add one line on what it shows about them. Short notes are fine; we'll do the writing.</div>
+        <p class="field"><span>Stuck? Tap a prompt to start a story:</span></p>
+        <div class="chips" id="prompts">{prompts.map((p) => <button type="button" class="chip" data-prompt={p}>{p.replace(/:$/, "")}</button>)}</div>
+        <label class="field"><span>Story 1</span><textarea name="story1" required></textarea></label>
+        <label class="field"><span>Story 2 <small>(optional)</small></span><textarea name="story2"></textarea></label>
+        <label class="field"><span>Story 3 <small>(optional)</small></span><textarea name="story3"></textarea></label>
+      </section>
+
+      <section class="card" data-step="6" hidden>
+        <h2 class="q-title">How should it feel?</h2>
+        <p class="q-help">You'll get three drafts. This sets the first one; the others give you a lighter take and a shorter one.</p>
+        <div class="field"><span>Tone</span></div>
+        <div class="options" data-options="tone">
+          <button type="button" class="option" data-value="heartfelt" aria-pressed="false"><strong>Heartfelt</strong><small>Warm, a little light humour</small></button>
+          <button type="button" class="option" data-value="balanced" aria-pressed="true"><strong>Balanced</strong><small>Laughs and a lump in the throat</small></button>
+          <button type="button" class="option" data-value="funny" aria-pressed="false"><strong>Funny</strong><small>Big laughs, one sincere moment</small></button>
         </div>
-      ))}
+        <div class="field"><span>Length</span></div>
+        <div class="options" data-options="length">
+          <button type="button" class="option" data-value="short" aria-pressed="false"><strong>About 2 min</strong><small>Short and sweet</small></button>
+          <button type="button" class="option" data-value="medium" aria-pressed="true"><strong>3 to 4 min</strong><small>The sweet spot</small></button>
+          <button type="button" class="option" data-value="long" aria-pressed="false"><strong>About 5 min</strong><small>Room for every story</small></button>
+        </div>
+        <label class="field"><span>Anything to stay away from? <small>(optional)</small></span><input type="text" name="avoid" placeholder="e.g. no ex jokes, don't mention the stag do" /></label>
+      </section>
 
-      <div class="wz-nav" id="wz-nav" hidden>
-        <button type="button" class="wz-btn wz-blue wz-arrow" id="wz-prev" aria-label="Previous">&lt;</button>
-        <button type="button" class="wz-btn wz-dark wz-arrow" id="wz-next" aria-label="Next">&gt;</button>
-        <button type="submit" class="wz-btn wz-dark wz-submit" id="wz-submit" hidden>Submit</button>
+      <section class="card" data-step="7" hidden>
+        <h2 class="q-title">Where should we send it?</h2>
+        <p class="q-help">We'll write your first draft now and show you how it opens. Your speeches are saved to a private link for this email.</p>
+        <label class="field"><span>Email address</span><input type="email" name="email" autocomplete="email" required /></label>
+        <div id="turnstile"></div>
+        <p class="field-err" id="submit-err" role="alert" hidden></p>
+        <div class="nav-row"><button type="button" class="btn btn-ghost" data-prev>&larr; Back</button><button type="submit" class="btn btn-yellow" id="submit">Write my speech</button></div>
+      </section>
+
+      <div class="nav-row" id="nav" hidden>
+        <button type="button" class="btn btn-ghost" data-prev>&larr; Back</button>
+        <button type="button" class="btn btn-dark" data-next>Next</button>
       </div>
+      <p class="saved" id="saved" hidden>Your answers are saved on this device.</p>
     </form>
-  </section>
 
-  <section class="wz-status" id="wz-loading" hidden>
-    <p class="wz-status-title pre">{"Thanks!\nWe're taking your information \nand building your speeches"}</p>
-    <div class="heart" aria-hidden="true"></div>
-    <p>We'll confirm when your speeches are available!</p>
-  </section>
+    <section class="card writing" id="writing" hidden>
+      <div class="pen" aria-hidden="true"></div>
+      <h2 class="q-title">Writing your speech...</h2>
+      <p class="writing-step" id="writing-step" aria-live="polite">Reading your stories</p>
+      <p class="q-help" style="margin-top:18px">This takes about a minute. Keep this page open.</p>
+    </section>
 
-  <section class="wz-status" id="wz-failed" hidden>
-    <p class="wz-status-title">The Speech Wizard is being upgraded.</p>
-    <p>Your answers have not been sent and nothing has been charged. Please try again soon.</p>
-    <button type="button" class="wz-btn wz-dark" id="wz-back">Back to my answers</button>
-  </section>
-
-  <!-- Success state: only reachable once /api/speech-request exists (see src/lib/speech.ts). Copy verbatim from Plasmic. -->
-  <section class="wz-result" id="wz-result" hidden>
-    <div class="wz-speech">
-      <p><strong>Speech 1</strong></p>
-      <p class="pre" id="wz-speech-text"></p>
-    </div>
-    <div class="wz-unlock">
-      <p class="wz-unlock-title">Unlock Your Speeches</p>
-      <p>We'll help you get the details to make your speech a success </p>
-      <p class="wz-price">$29.99</p>
-      <p>One-Time Purchase - Lifetime Memory</p>
-      <p id="wz-send-to">Send My Speech to "email@email.com"</p>
-      <p>100% Money Back Guarantee</p>
-      <a class="btn btn-yellow" id="wz-checkout" href="/speech-wizard">Get Speech Now</a>
-      <p class="wz-get">What You Get:</p>
-      <ul class="wz-list">
-        <li><img src="/images/check.gif" alt="" width="16" height="16" /><span><strong>3 Unique Speeches</strong>. No recycled templates. Just quality, tailored speeches. </span></li>
-        <li><img src="/images/check.gif" alt="" width="16" height="16" /><span><strong>Peace of Mind. </strong>You'll have 3 great speeches, in your hand, ready to go.</span></li>
-        <li><img src="/images/check.gif" alt="" width="16" height="16" /><span><strong>100% Money Back Guarantee</strong>. We deliver top quality speeches, or your money back</span></li>
-      </ul>
-      <p class="wz-small">See Refund Policy for Details</p>
-      <div class="wz-cards">
-        <img src="/images/card-1.svg" alt="" width="40" height="26" />
-        <img src="/images/card-2.svg" alt="" width="40" height="26" />
-        <img src="/images/card-3.svg" alt="" width="40" height="26" />
-        <img src="/images/card-4.svg" alt="" width="40" height="26" />
+    <section id="result" hidden>
+      <h1 class="q-title" id="result-title">Here's how your speech opens.</h1>
+      <p class="q-help">Written from your answers. The rest of it, and two more drafts, are ready to unlock.</p>
+      <div class="paper faded" id="preview"></div>
+      <div class="card unlock">
+        <h2>Unlock your speeches</h2>
+        <p class="price">$29</p>
+        <p class="price-note">One-time payment. No subscription.</p>
+        <a class="btn btn-yellow" id="checkout" href="#">Get my speeches</a>
+        <ul class="ticks">
+          <li><strong>This full speech</strong>, plus a lighter take and a short-and-sweet version</li>
+          <li><strong>Unlimited tweaks, nearly:</strong> "make it funnier", "shorter", "mention the dog", up to 15 rewrites</li>
+          <li><strong>Delivery tips</strong> and timing for each draft</li>
+          <li><strong>100% money-back guarantee.</strong> Not happy? Email us within 30 days.</li>
+        </ul>
       </div>
-    </div>
-  </section>
+    </section>
+  </div></div>
 </Base>
 
 <script>
-  import { submitSpeechRequest, type SpeechRequest } from "../lib/speech";
+  const KEY = "wsp-wizard-v2";
+  const LAST = 7;
+  const form = document.getElementById("wz") as HTMLFormElement;
+  const cards = [...form.querySelectorAll<HTMLElement>("[data-step]")];
+  const nav = document.getElementById("nav")!;
+  const saved = document.getElementById("saved")!;
+  const progress = document.getElementById("progress")!;
+  const fill = document.getElementById("progress-fill")!;
+  const ptext = document.getElementById("progress-text")!;
+  const writing = document.getElementById("writing")!;
+  const result = document.getElementById("result")!;
+  const submitErr = document.getElementById("submit-err")!;
+  const picks: Record<string, string> = { role: "", tone: "balanced", length: "medium" };
+  let step = 0;
+  let turnstileToken = "";
 
-  const LAST = 10;
-  const wz = document.getElementById("wz")!;
-  const form = document.getElementById("wz-form") as HTMLFormElement;
-  const dots = [...document.querySelectorAll<HTMLButtonElement>(".wz-dot")];
-  const panels = [...document.querySelectorAll<HTMLElement>("[data-panel]")];
-  const nav = document.getElementById("wz-nav")!;
-  const next = document.getElementById("wz-next")!;
-  const submit = document.getElementById("wz-submit")!;
-  const loading = document.getElementById("wz-loading")!;
-  const failed = document.getElementById("wz-failed")!;
-  const result = document.getElementById("wz-result")!;
-  const storiesLabel = document.getElementById("wz-label-storiesAboutRecipient")!;
-  let current = 0;
+  const input = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement;
+  const val = (n: string) => input(n)?.value.trim() ?? "";
+  const storage = {
+    get(): Record<string, string> { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } },
+    set(v: Record<string, string>) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+  };
 
-  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-
-  function show(step: number) {
-    current = Math.max(0, Math.min(LAST, step));
-    panels.forEach((p) => (p.hidden = Number(p.dataset.panel) !== current));
-    dots.forEach((d, i) => {
-      d.classList.toggle("is-done", i < current);
-      d.classList.toggle("is-current", i === current);
-      d.setAttribute("aria-current", i === current ? "step" : "false");
-    });
-    nav.hidden = current === 0;
-    next.hidden = current === LAST;
-    submit.hidden = current !== LAST;
-    // Fix from the Plasmic version, which printed "undefined" when the name was blank.
-    const name = field("recipientName").value.trim();
-    storiesLabel.textContent = name ? `Tell us some stories about ${name}, to include in your speech` : "Tell us stories about ";
-    const panel = panels.find((p) => Number(p.dataset.panel) === current);
-    panel?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+  function snapshot() {
+    const data: Record<string, string> = { ...picks };
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[name], textarea[name]").forEach((el) => (data[el.name] = el.value));
+    data.step = String(step);
+    storage.set(data);
   }
 
-  dots.forEach((d) => d.addEventListener("click", () => show(Number(d.dataset.step))));
-  document.getElementById("wz-start")!.addEventListener("click", () => show(1));
-  document.getElementById("wz-prev")!.addEventListener("click", () => show(current - 1));
-  next.addEventListener("click", () => show(current + 1));
-  form.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement) && current < LAST) {
-      e.preventDefault();
-      show(current + 1);
+  function personalise() {
+    const r = val("recipientName") || "them";
+    const p = val("partnerName") || "their partner";
+    const set = (k: string, t: string) => { const el = form.querySelector(`[data-label="${k}"]`); if (el) el.firstChild!.textContent = t; };
+    set("recipientWords", `Describe ${r} in three words`);
+    set("partnerWords", `Describe ${p} in three words`);
+    set("history", `How do you know ${r}?`);
+    set("partnerStory", `What did you first think of ${p}? `);
+  }
+
+  function show(n: number) {
+    step = Math.max(0, Math.min(LAST, n));
+    cards.forEach((c) => (c.hidden = Number(c.dataset.step) !== step));
+    nav.hidden = step === 0 || step === LAST;
+    saved.hidden = step === 0;
+    progress.hidden = step === 0;
+    fill.style.width = `${(step / LAST) * 100}%`;
+    ptext.textContent = `Step ${step} of ${LAST}`;
+    personalise();
+    const card = cards[step];
+    card.querySelectorAll(".field-err.auto").forEach((e) => e.remove());
+    card.querySelector<HTMLElement>("input:not([type=hidden]), textarea")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    snapshot();
+  }
+
+  function error(card: HTMLElement, after: Element, msg: string) {
+    const p = document.createElement("p");
+    p.className = "field-err auto";
+    p.setAttribute("role", "alert");
+    p.textContent = msg;
+    after.insertAdjacentElement("afterend", p);
+  }
+
+  function valid(n: number): boolean {
+    const card = cards[n];
+    card.querySelectorAll(".field-err.auto").forEach((e) => e.remove());
+    let ok = true;
+    card.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[required]").forEach((el) => {
+      if (!el.value.trim() || (el.type === "email" && !el.checkValidity())) {
+        if (ok) el.focus();
+        ok = false;
+        error(card, el.closest(".field") ?? el, el.type === "email" ? "Please check your email address." : "We need this one.");
+      }
+    });
+    if (n === 1 && !picks.role && !val("roleOther")) {
+      ok = false;
+      error(card, card.querySelector('[data-chips="role"]')!, "Pick your speech, or type it in below.");
+    }
+    return ok;
+  }
+
+  form.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest("[data-next]")) { if (valid(step)) show(step + 1); return; }
+    if (t.closest("[data-prev]")) { show(step - 1); return; }
+    const chip = t.closest<HTMLButtonElement>("[data-chips] .chip, [data-options] .option");
+    if (chip) {
+      const group = chip.parentElement!;
+      const key = group.dataset.chips ?? group.dataset.options!;
+      group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === chip)));
+      picks[key] = chip.dataset.value!;
+      if (key === "role") input("roleOther").value = "";
+      snapshot();
+      return;
+    }
+    const prompt = t.closest<HTMLButtonElement>("[data-prompt]");
+    if (prompt) {
+      const text = prompt.dataset.prompt!.replace("[partner]", val("partnerName") || "their partner") + " ";
+      const box = ["story1", "story2", "story3"].map(input).find((b) => !b.value.trim()) ?? input("story3");
+      box.value = box.value.trim() ? box.value + "\n\n" + text : text;
+      box.focus();
+      box.setSelectionRange(box.value.length, box.value.length);
+      snapshot();
     }
   });
-  form.addEventListener("input", (e) => {
-    const err = (e.target as HTMLElement).closest(".wz-q")?.querySelector<HTMLElement>(".wz-err");
-    if (err) err.hidden = true;
+  form.addEventListener("input", () => snapshot());
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target instanceof HTMLInputElement && step < LAST) {
+      e.preventDefault();
+      if (valid(step)) show(step + 1);
+    }
   });
+
+  const messages = ["Reading your stories", "Finding the opening line", "Choosing the story to lead with", "Making room for the partner", "Working on the toast", "Reading it out loud", "Nearly there"];
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    // Required-field check (the Plasmic version submitted without validating).
-    const names = [...form.querySelectorAll<HTMLElement>(".wz-q")].map((q) => q.querySelector<HTMLInputElement>("[name]")!.name);
-    const missing = names.find((n) => !field(n).value.trim() || (n === "userEmail" && !(field(n) as HTMLInputElement).checkValidity()));
-    if (missing) {
-      const idx = names.indexOf(missing) + 1;
-      show(idx);
-      const err = panels.find((p) => Number(p.dataset.panel) === idx)?.querySelector<HTMLElement>(".wz-err");
-      if (err) err.hidden = false;
-      return;
-    }
-    const data = Object.fromEntries(names.map((n) => [n, field(n).value.trim()])) as unknown as SpeechRequest;
-    wz.hidden = true;
-    failed.hidden = true;
-    loading.hidden = false;
+    for (let i = 1; i <= LAST; i++) if (!valid(i)) { show(i); valid(i); return; }
+    submitErr.hidden = true;
+    const answers = {
+      firstName: val("firstName"),
+      role: val("roleOther") || picks.role,
+      recipientName: val("recipientName"),
+      relationship: val("relationship"),
+      partnerName: val("partnerName"),
+      recipientWords: val("recipientWords"),
+      partnerWords: val("partnerWords"),
+      history: val("history"),
+      partnerStory: val("partnerStory"),
+      stories: [val("story1"), val("story2"), val("story3")].filter(Boolean),
+      tone: picks.tone,
+      length: picks.length,
+      avoid: val("avoid"),
+    };
+    form.hidden = true;
+    progress.hidden = true;
+    writing.hidden = false;
+    let m = 0;
+    const stepEl = document.getElementById("writing-step")!;
+    const timer = setInterval(() => { m = Math.min(m + 1, messages.length - 1); stepEl.textContent = messages[m]; }, 7000);
     try {
-      const res = await submitSpeechRequest(data);
-      document.getElementById("wz-speech-text")!.textContent = res.truncatedSpeech;
-      document.getElementById("wz-send-to")!.textContent = "Send My Speech to " + data.userEmail;
-      if (res.checkoutURL) (document.getElementById("wz-checkout") as HTMLAnchorElement).href = res.checkoutURL;
-      loading.hidden = true;
+      const res = await fetch("/api/speech-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers, email: val("email"), turnstile: turnstileToken }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "Something went wrong. Nothing has been charged.");
+      try { localStorage.setItem("wsp-last-speech", body.id); } catch {}
+      history.replaceState(null, "", `/speech?id=${body.id}`);
+      document.getElementById("preview")!.textContent = body.preview;
+      (document.getElementById("checkout") as HTMLAnchorElement).href = body.checkoutURL;
+      document.getElementById("result-title")!.textContent = `Here's how your speech for ${body.recipientName} opens.`;
+      writing.hidden = true;
       result.hidden = false;
-    } catch {
-      loading.hidden = true;
-      failed.hidden = false;
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      writing.hidden = true;
+      form.hidden = false;
+      progress.hidden = false;
+      show(LAST);
+      submitErr.textContent = (err as Error).message.startsWith("Failed") ? "We couldn't reach the server. Check your connection and try again." : (err as Error).message;
+      submitErr.hidden = false;
+      (window as any).turnstile?.reset?.();
+    } finally {
+      clearInterval(timer);
     }
   });
 
-  document.getElementById("wz-back")!.addEventListener("click", () => {
-    failed.hidden = true;
-    wz.hidden = false;
-    show(LAST);
+  // Restore answers saved on this device.
+  const old = storage.get();
+  Object.entries(old).forEach(([k, v]) => {
+    const el = input(k);
+    if (el && "value" in el) el.value = v;
   });
+  (["role", "tone", "length"] as const).forEach((k) => {
+    if (!old[k]) return;
+    picks[k] = old[k];
+    document.querySelectorAll(`[data-chips="${k}"] button, [data-options="${k}"] button`).forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.value === old[k])));
+  });
+  show(old.step ? Number(old.step) : 0);
 
-  show(0);
+  // Turnstile, when the site has a key.
+  fetch("/api/config").then((r) => r.json()).then((cfg) => {
+    if (!cfg.turnstileSiteKey) return;
+    (window as any).onTurnstileLoad = () => (window as any).turnstile.render("#turnstile", {
+      sitekey: cfg.turnstileSiteKey, size: "flexible", callback: (t: string) => (turnstileToken = t),
+    });
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
+    s.async = true;
+    document.head.appendChild(s);
+  }).catch(() => {});
 </script>
-
-<style>
-  .wz { background: #fff; max-width: 800px; margin: 30px auto 60px; padding: 10px 34px 49px; }
-  .wz-steps { list-style: none; display: flex; justify-content: space-between; margin: 0 0 23px; padding: 0; }
-  .wz-dot {
-    width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
-    background: rgba(0, 0, 0, 0.06); color: rgba(0, 0, 0, 0.65); font-family: var(--f-rokkitt); font-size: 16px;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .wz-dot.is-current { background: #1677ff; color: #fff; }
-  .wz-dot.is-done { background: #e6f4ff; color: #1677ff; }
-  .wz-dot.is-done span { font-size: 0; }
-  .wz-dot.is-done span::before { content: ""; display: block; width: 6px; height: 11px; border-right: 1.5px solid #1677ff; border-bottom: 1.5px solid #1677ff; transform: rotate(45deg) translate(-1px, -2px); }
-  .wz-intro { background: #e8e8e8; border-radius: 5px; padding: 30px 20px 20px; text-align: center; }
-  .wz-intro p { font-family: var(--f-mont); font-weight: 500; font-size: 24px; line-height: 1.1; margin-bottom: 10px; }
-  .wz-btn { border: 0; border-radius: 6px; padding: 12px 20px; cursor: pointer; font-family: var(--f-mont); font-weight: 500; font-size: 16px; line-height: 1.1; color: #ededec; }
-  .wz-btn:focus-visible { outline: 2px solid #91caff; outline-offset: 1px; }
-  .wz-blue { background: #185adb; min-width: 159px; }
-  .wz-dark { background: #262626; }
-  .wz-q { padding: 21px 8px 0; }
-  .wz-q label { display: block; font-family: var(--f-mont); font-size: 24px; line-height: 1.5; color: rgba(0, 0, 0, 0.88); margin-bottom: 8px; }
-  .wz-q input, .wz-q textarea, .wz-select select {
-    width: 100%; border: 1px solid #d9d9d9; border-radius: 8px; padding: 7px 11px; font-family: var(--f-rokkitt); font-size: 16px; line-height: 1.5; background: #fff; color: rgba(0, 0, 0, 0.88);
-  }
-  .wz-q input, .wz-select select { height: 40px; }
-  .wz-q input:focus, .wz-q textarea:focus, .wz-select select:focus { outline: none; border-color: #4096ff; box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1); }
-  .wz-select { position: relative; }
-  .wz-select select { appearance: none; -webkit-appearance: none; cursor: pointer; }
-  .wz-select select:invalid { color: rgba(0, 0, 0, 0.25); }
-  .wz-select::after { content: ""; position: absolute; right: 14px; top: 13px; width: 7px; height: 7px; border-right: 1px solid rgba(0,0,0,.25); border-bottom: 1px solid rgba(0,0,0,.25); transform: rotate(45deg); pointer-events: none; }
-  .wz-help { font-family: var(--f-mont); font-size: 14px; color: rgba(0, 0, 0, 0.45); margin-top: 2px; }
-  .wz-err { font-family: var(--f-mont); font-size: 14px; color: #ff4d4f; margin-top: 4px; }
-  .wz-nav { display: flex; justify-content: space-around; align-items: center; margin-top: 48px; }
-  .wz-nav[hidden] { display: none; }
-  .wz-arrow { min-width: 50px; height: 42px; padding: 0 20px; }
-  .wz-blue.wz-arrow { min-width: 50px; }
-  .wz-submit { min-width: 159px; }
-
-  .wz-status { max-width: 800px; margin: 30px auto 60px; background: #fff; padding: 40px 24px; text-align: center; font-family: var(--f-mont); font-size: 16px; line-height: 1.4; }
-  .wz-status-title { font-size: 24px; font-weight: 500; line-height: 1.2; margin-bottom: 16px; }
-  .wz-status .wz-btn { margin-top: 24px; }
-  .heart { position: relative; width: 60px; height: 54px; margin: 28px auto; animation: pulse 1.1s ease-in-out infinite; }
-  .heart::before, .heart::after { content: ""; position: absolute; top: 0; width: 30px; height: 48px; background: #ac992e; border-radius: 30px 30px 0 0; }
-  .heart::before { left: 30px; transform: rotate(-45deg); transform-origin: 0 100%; }
-  .heart::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
-  @keyframes pulse { 0%, 100% { transform: scale(0.9); } 50% { transform: scale(1.08); } }
-  @media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
-
-  .wz-result { max-width: 1000px; margin: 30px auto 60px; padding: 0 16px; display: grid; grid-template-columns: 3fr 2fr; gap: 24px; font-family: var(--f-mont); }
-  .wz-speech, .wz-unlock { background: #fff; border-radius: 10px; box-shadow: var(--card-shadow); padding: 24px; }
-  .wz-speech p + p { margin-top: 12px; line-height: 1.5; }
-  .wz-unlock { display: flex; flex-direction: column; gap: 8px; text-align: center; }
-  .wz-unlock-title { font-weight: 700; font-size: 22px; }
-  .wz-price { font-weight: 700; font-size: 32px; }
-  .wz-get { font-weight: 700; text-align: left; margin-top: 12px; }
-  .wz-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; font-size: 14px; }
-  .wz-list li { display: flex; gap: 8px; align-items: flex-start; }
-  .wz-list img { width: 16px; height: 16px; object-fit: cover; object-position: top; flex: none; margin-top: 2px; }
-  .wz-small { font-size: 12px; color: var(--ink-65); }
-  .wz-cards { display: flex; gap: 8px; justify-content: center; }
-  .wz-cards img { width: 40px; }
-
-  @media (max-width: 768px) {
-    .wz { margin: 16px 12px 40px; padding: 10px 12px 32px; }
-    .wz-dot { width: 24px; height: 24px; font-size: 12px; }
-    .wz-intro p, .wz-q label { font-size: 20px; }
-    .wz-result { grid-template-columns: 1fr; }
-  }
-</style>
