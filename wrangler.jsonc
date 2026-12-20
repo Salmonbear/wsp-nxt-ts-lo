@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "weddingspeechpro",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "67ffa5ec-d178-429e-906c-43df7e589c2c",
       "migrations_dir": "migrations"
     }
   ],
