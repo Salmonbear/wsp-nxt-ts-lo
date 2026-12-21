@@ -96,6 +96,6 @@ test("no em dashes in any advice we generate", () => {
   for (const [role, text] of [["best-man", GOOD], ["best-man", RAMBLING], ["best-man", CRUDE], ["maid-of-honor", SHORT]] as const) {
     const r = ok(assessSpeech({ role, names: "Tom and Priya", text }));
     const all = JSON.stringify(r);
-    assert.ok(!all.includes("—"), "em dash found");
+    assert.ok(!all.includes("\u2014"), "em dash found");
   }
 });
