@@ -26,7 +26,12 @@
   ],
   "vars": {
     "PRICE_CENTS": "2900",
-    "DAILY_CAP": "300"
+    "DAILY_CAP": "300",
+    // Free speech checker. CHECKER_EMAIL "on" shows the email-my-score field (stores email + score
+    // in checker_reports; nothing sends email yet). CHECKER_AI "on" plus ANTHROPIC_API_KEY turns on
+    // the paid AI review. Both off until Simon says so.
+    "CHECKER_EMAIL": "off",
+    "CHECKER_AI": "off"
   },
   "observability": { "enabled": true }
   // Secrets (wrangler secret put / sitekit): ANTHROPIC_API_KEY, STRIPE_SECRET_KEY,

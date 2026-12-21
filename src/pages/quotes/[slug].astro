@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import QuotesHero from "../../components/QuotesHero.astro";
 import StressedCta from "../../components/StressedCta.astro";
+import CheckerTeaser from "../../components/CheckerTeaser.astro";
 import { quotePages, type QuotePage } from "../../data/content";
 
 export function getStaticPaths() {
@@ -9,28 +10,36 @@ export function getStaticPaths() {
 }
 const { page } = Astro.props as { page: QuotePage };
 const others = quotePages.filter((q) => q.slug !== page.slug);
+// The free speech check sits after the first three quotes: near the quotes, before most of the scroll.
+const SPLIT = 3;
+const lists = [page.cards.slice(0, SPLIT), page.cards.slice(SPLIT)].filter((l) => l.length);
 ---
 <Base title={page.title} description={page.description} ogImage="/images/og-quote-finder.png">
   <QuotesHero kicker="Wedding Speech Quotes" h1={page.h1} sub="The quotes you need, and how best to use them." />
   <section class="qp">
     {page.intro && <p class="qp-intro">{page.intro}</p>}
-    <ol class="qp-grid">
-      {page.cards.map((c) => (
-        <li class="qp-card">
-          <blockquote>
-            <p class="qp-text">"{c.text}"</p>
-            {c.source && <footer>{c.source}</footer>}
-          </blockquote>
-          {c.advice && <p class="qp-advice">{c.advice}</p>}
-          {c.example && (
-            <div class="qp-example">
-              <p class="qp-label">How to make it your own</p>
-              <p>{c.example}</p>
-            </div>
-          )}
-        </li>
-      ))}
-    </ol>
+    {lists.map((cards, li) => (
+      <>
+        <ol class="qp-grid" start={li * SPLIT + 1}>
+          {cards.map((c) => (
+            <li class="qp-card">
+              <blockquote>
+                <p class="qp-text">"{c.text}"</p>
+                {c.source && <footer>{c.source}</footer>}
+              </blockquote>
+              {c.advice && <p class="qp-advice">{c.advice}</p>}
+              {c.example && (
+                <div class="qp-example">
+                  <p class="qp-label">How to make it your own</p>
+                  <p>{c.example}</p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+        {li === 0 && <CheckerTeaser theme={page.slug} quotes={page.cards.map((c) => c.text)} />}
+      </>
+    ))}
     <nav class="qp-more" aria-label="More quote collections">
       <h2>More wedding quotes</h2>
       <ul>{others.map((o) => <li><a href={`/quotes/${o.slug}`}>{o.topic}</a></li>)}</ul>

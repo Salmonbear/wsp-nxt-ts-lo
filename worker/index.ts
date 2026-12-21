@@ -4,7 +4,7 @@
 // Checkout link ($29). After payment Stripe sends the buyer to /speech?id=..&session_id=..; we check
 // the session with Stripe, mark the order paid, write drafts 2 and 3, and allow revisions.
 // The full text of any draft never leaves the server until the order is paid.
-import { DRAFT_STYLES, reviseDraft, writeDraft, type DraftStyle, type SpeechAnswers } from "./ai";
+import { DRAFT_STYLES, reviewSpeech, reviseDraft, writeDraft, type DraftStyle, type SpeechAnswers } from "./ai";
 
 interface Env {
   ASSETS: Fetcher;
@@ -18,6 +18,8 @@ interface Env {
   TURNSTILE_SECRET_KEY?: string;
   PRICE_CENTS?: string; // default 2900
   DAILY_CAP?: string; // max new previews per 24h, default 300
+  CHECKER_EMAIL?: string; // "on" shows the free checker's "email me my score" field (nothing sends email yet)
+  CHECKER_AI?: string; // "on" (plus ANTHROPIC_API_KEY) enables the checker's paid-call deeper review
 }
 
 interface Draft {
@@ -70,8 +72,16 @@ async function route(req: Request, url: URL, env: Env, ctx: ExecutionContext): P
   const ip = req.headers.get("CF-Connecting-IP") ?? "local";
 
   if (p === "/api/config" && req.method === "GET") {
-    return json({ turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null, price: priceCents(env) / 100 });
+    return json({
+      turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null,
+      price: priceCents(env) / 100,
+      checkerEmail: env.CHECKER_EMAIL === "on",
+      checkerAI: checkerAI(env),
+    });
   }
+
+  if (p === "/api/checker/report" && req.method === "POST") return checkerReport(req, env, ip);
+  if (p === "/api/checker/deep-review" && req.method === "POST") return deepReview(req, env, ip);
 
   if (p === "/api/speech-request" && req.method === "POST") return createSpeech(req, url, env, ip);
 
@@ -220,6 +230,41 @@ async function revise(row: Row, req: Request, env: Env): Promise<Response> {
   latest[Number(body!.draft)].versions.push(text);
   await env.DB.prepare("UPDATE speeches SET drafts = ? WHERE id = ?").bind(JSON.stringify(latest), row.id).run();
   return json({ text, revisionsLeft: Math.max(0, MAX_REVISIONS - fresh!.revisions_used) });
+}
+
+// ---------- free speech checker (/wedding-speech-checker) ----------
+// The check itself runs in the browser (src/lib/speech-check.ts). The server only ever sees:
+// - an optional email + the score (never the speech), when CHECKER_EMAIL is "on";
+// - the speech, for the optional AI review, which is off unless CHECKER_AI is "on" and a key is set.
+
+function checkerAI(env: Env): boolean {
+  return env.CHECKER_AI === "on" && !!env.ANTHROPIC_API_KEY;
+}
+
+async function checkerReport(req: Request, env: Env, ip: string): Promise<Response> {
+  if (env.CHECKER_EMAIL !== "on") return fail(503, "Email reports aren't available yet.");
+  if (!(await env.RL_SPEECH.limit({ key: `chk:${ip}` })).success) return fail(429, "Please wait a minute before trying again.");
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const email = clean(body?.email, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, "Please check your email address.");
+  const score = Math.round(Number(body?.score));
+  if (!Number.isFinite(score) || score < 0 || score > 100) return fail(400, "Bad request");
+  const source = clean(body?.source, 60).replace(/[^a-z0-9-]/g, "") || "checker";
+  await env.DB.prepare("INSERT INTO checker_reports (id, created_at, email, score, source) VALUES (?, ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), Date.now(), email, score, source)
+    .run();
+  return json({ ok: true });
+}
+
+async function deepReview(req: Request, env: Env, ip: string): Promise<Response> {
+  // Switched off by default: no key or no flag means no AI call, ever.
+  if (!checkerAI(env)) return json({ available: false, error: "The deeper review isn't available yet." }, 503);
+  if (!(await env.RL_SPEECH.limit({ key: `review:${ip}` })).success) return fail(429, "Please wait a minute before trying again.");
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const draft = cleanBlock(body?.text, 9000);
+  if (draft.split(/\s+/).length < 25) return fail(400, "Paste a bit more of your draft first.");
+  const review = await reviewSpeech(ai(env), clean(body?.role, 60), clean(body?.names, 120), draft);
+  return json({ available: true, review });
 }
 
 // ---------- helpers ----------

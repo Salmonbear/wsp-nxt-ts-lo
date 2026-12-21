@@ -1,0 +1,59 @@
+---
+// "Writing your speech?" block on every quote page. People on these pages are mid-draft, so we
+// offer the free check right here. Collapsed by default; the checker code only loads when used.
+import SpeechChecker from "./SpeechChecker.astro";
+
+interface Props { theme: string; quotes: string[] }
+const { theme, quotes } = Astro.props;
+---
+<section class="sct" aria-labelledby="sct-title">
+  <div class="sct-head">
+    <div class="sct-copy">
+      <p class="sct-kicker">Free speech check</p>
+      <h2 id="sct-title">Writing your speech? Paste your draft for a free check.</h2>
+      <p>You'll get a score out of 100 and the one fix that will help most, including whether your quote lands. It takes seconds, and your speech never leaves your device.</p>
+    </div>
+    <div class="sct-actions">
+      <button type="button" class="btn btn-yellow" data-sct-open aria-expanded="false" aria-controls="sct-body">Check my draft</button>
+      <a class="sct-full" href={`/wedding-speech-checker?from=${theme}`}>Open the full checker</a>
+    </div>
+  </div>
+  <div id="sct-body" class="sct-body" hidden>
+    <SpeechChecker theme={theme} quotes={quotes} compact id="sct" />
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".sct").forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>("[data-sct-open]")!;
+    const body = box.querySelector<HTMLElement>(".sct-body")!;
+    btn.addEventListener("click", () => {
+      const open = body.hidden;
+      body.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Hide the checker" : "Check my draft";
+      if (open) {
+        void import("../lib/checker-ui");
+        body.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true });
+        (window as { plausible?: (e: string, o?: object) => void }).plausible?.("Checker opened", { props: { page: location.pathname } });
+      }
+    });
+  });
+</script>
+
+<style>
+  .sct { grid-column: 1 / -1; background: #fff; border: 1.5px solid var(--teal); border-radius: 14px; padding: 22px 24px; box-shadow: var(--card-shadow); margin: 18px 0; }
+  .sct-head { display: flex; gap: 20px; align-items: center; justify-content: space-between; }
+  .sct-kicker { font-family: var(--f-inter); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0b6b58; margin-bottom: 4px; }
+  .sct h2 { font-family: var(--f-mont); font-size: 21px; line-height: 1.25; margin-bottom: 6px; }
+  .sct-copy p:last-child { font-family: var(--f-inter); font-size: 15px; line-height: 1.45; color: var(--ink-65); max-width: 620px; }
+  .sct-actions { display: grid; gap: 8px; justify-items: center; flex: none; }
+  .sct-actions .btn { font-weight: 600; border-radius: 10px; min-width: 190px; }
+  .sct-full { font-family: var(--f-inter); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; color: var(--ink-65); }
+  .sct-body { margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; }
+  @media (max-width: 700px) {
+    .sct { padding: 18px; }
+    .sct-head { flex-direction: column; align-items: stretch; }
+    .sct-actions .btn { width: 100%; }
+  }
+</style>

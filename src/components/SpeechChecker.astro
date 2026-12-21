@@ -1,0 +1,153 @@
+---
+// Free wedding speech checker: the form. The checking code (src/lib/checker-ui.ts and
+// src/lib/speech-check.ts) loads lazily the first time someone touches the form, and runs in the
+// browser. The speech is never sent to the server.
+import { ROLES } from "../lib/speech-check";
+
+interface Props {
+  /** Quote page slug, e.g. "star-wars": tunes the quote advice and links. */
+  theme?: string;
+  /** Quotes on this page, so we can spot one used in the draft. */
+  quotes?: string[];
+  /** Read ?role= and ?from= from the URL (the standalone page). */
+  fromUrl?: boolean;
+  compact?: boolean;
+  id?: string;
+}
+const { theme, quotes = [], fromUrl = false, compact = false, id = "sc" } = Astro.props;
+// First six words of each quote are enough to recognise it, and keep the page light.
+const fingerprints = quotes.map((q) => q.replace(/[\u2013\u2014]/g, " ").split(/\s+/).slice(0, 6).join(" "));
+---
+<div class:list={["sc", { "sc-compact": compact }]} data-sc data-theme={theme} data-quotes={JSON.stringify(fingerprints)} data-from-url={fromUrl ? "1" : undefined}>
+  <form class="sc-form" data-sc-form novalidate>
+    <fieldset class="sc-roles">
+      <legend>Which speech are you giving?</legend>
+      <div class="sc-chips">
+        {ROLES.map((r, i) => (
+          <label class="sc-chip"><input type="radio" name="role" value={r.id} checked={i === 0} /><span>{r.label}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <label class="sc-field">
+      <span>The couple's first names <small>(optional, helps us check you mention both)</small></span>
+      <input type="text" name="names" id={`${id}-names`} placeholder="e.g. Sam and Alex" autocomplete="off" />
+    </label>
+    <label class="sc-field">
+      <span>Your draft</span>
+      <textarea name="draft" id={`${id}-draft`} rows={compact ? 7 : 12} placeholder="Paste your speech here. Rough is fine; half-finished is fine."></textarea>
+    </label>
+    <p class="sc-private">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
+      <span>Your speech stays on this device. We check it right here in your browser; it's never sent to us or saved anywhere.</span>
+    </p>
+    <p class="sc-err" data-sc-err role="alert" hidden></p>
+    <button type="submit" class="btn btn-yellow sc-go">Check my speech</button>
+  </form>
+  <div class="sc-results" data-sc-results aria-live="polite" hidden></div>
+</div>
+
+<script>
+  // Tiny on purpose: the checker itself is a separate chunk, fetched on first touch.
+  const load = () => import("../lib/checker-ui");
+  document.querySelectorAll<HTMLElement>("[data-sc]").forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>("[data-sc-form]")!;
+    form.addEventListener("focusin", () => void load(), { once: true });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      (await load()).runCheck(root);
+    });
+    // Restore a draft from this tab (e.g. carried over from a quote page), then apply ?role=.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("wsp-checker-draft") || "null");
+      if (saved) {
+        (form.elements.namedItem("draft") as HTMLTextAreaElement).value = saved.text || "";
+        (form.elements.namedItem("names") as HTMLInputElement).value = saved.names || "";
+        const r = form.querySelector<HTMLInputElement>(`input[name="role"][value="${saved.role}"]`);
+        if (r) r.checked = true;
+      }
+    } catch {}
+    if (root.dataset.fromUrl) {
+      const q = new URLSearchParams(location.search);
+      const role = q.get("role");
+      const r = role && form.querySelector<HTMLInputElement>(`input[name="role"][value="${CSS.escape(role)}"]`);
+      if (r) r.checked = true;
+      const from = q.get("from");
+      if (from && /^[a-z0-9-]{1,60}$/.test(from) && !root.dataset.theme) root.dataset.theme = from;
+    }
+  });
+</script>
+
+<style is:global>
+  .sc { --sc-line: #e6e3d3; --sc-muted: #5f5b4e; --sc-good: #2f7d6b; --sc-ok: #b7791f; --sc-fix: #c2410c; font-family: var(--f-inter); color: #1d1b16; line-height: 1.5; text-align: left; }
+  .sc :where(p, h2, h3) { margin: 0; }
+  .sc-form { display: grid; gap: 16px; }
+  .sc-roles { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .sc-roles legend, .sc-field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0; }
+  .sc-field > span small { font-weight: 400; color: var(--sc-muted); }
+  .sc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sc-chip { position: relative; }
+  .sc-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .sc-chip span { display: inline-block; font-size: 14px; border: 1.5px solid var(--sc-line); background: #fffef9; border-radius: 99px; padding: 7px 14px; }
+  .sc-chip input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .sc-chip input:focus-visible + span { outline: 2px solid #1677ff; outline-offset: 2px; }
+  .sc input[type="text"], .sc input[type="email"], .sc textarea {
+    width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid var(--sc-line); border-radius: 10px; background: #fffef9; color: inherit;
+  }
+  .sc textarea { resize: vertical; line-height: 1.6; font-family: Georgia, "Times New Roman", serif; }
+  .sc input:focus, .sc textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  .sc-private { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--sc-good); background: #f3faf8; border-radius: 8px; padding: 10px 12px; }
+  .sc-private svg { flex: none; margin-top: 2px; }
+  .sc-err { color: #b42318; font-size: 14px; }
+  .sc .btn { font-family: var(--f-mont); font-weight: 600; border-radius: 10px; padding: 13px 22px; }
+  .sc-go { justify-self: start; min-width: 220px; }
+  @media (max-width: 600px) { .sc-go { justify-self: stretch; } }
+
+  .sc-results { margin-top: 28px; scroll-margin-top: 16px; }
+  .sc-res { display: grid; gap: 18px; }
+  .sc-top { display: flex; gap: 20px; align-items: center; }
+  .sc-dial { position: relative; width: 112px; height: 112px; flex: none; }
+  .sc-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .sc-ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+  .sc-ring-bg { stroke: #ece9d8; }
+  .sc-good .sc-ring-fg { stroke: var(--sc-good); }
+  .sc-ok .sc-ring-fg { stroke: var(--sc-ok); }
+  .sc-fix .sc-ring-fg { stroke: var(--sc-fix); }
+  .sc-num { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 38px; font-family: var(--f-mont); }
+  .sc-num strong { font-size: 34px; line-height: 1; }
+  .sc-num span { font-size: 13px; color: var(--sc-muted); margin-left: 2px; }
+  .sc-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-muted); }
+  .sc-verdict { font-family: var(--f-mont); font-size: 24px; line-height: 1.2; margin: 2px 0 4px !important; }
+  .sc-meta { font-size: 14px; color: var(--sc-muted); }
+  .sc-one { background: var(--cream); border-left: 5px solid var(--yellow); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; }
+  .sc-one h3 { font-family: var(--f-mont); font-size: 20px; line-height: 1.25; }
+  .sc-link { color: #0b6b58; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; font-size: 14.5px; }
+  .sc-working { font-size: 15px; }
+  .sc-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .sc-bars li { display: grid; grid-template-columns: 150px 1fr 30px; align-items: center; gap: 10px; font-size: 14px; }
+  .sc-bar { height: 8px; background: #ece9d8; border-radius: 99px; overflow: hidden; }
+  .sc-bar span { display: block; height: 100%; border-radius: 99px; }
+  .sc-bars .sc-good .sc-bar span { background: var(--sc-good); }
+  .sc-bars .sc-ok .sc-bar span { background: var(--sc-ok); }
+  .sc-bars .sc-fix .sc-bar span { background: var(--sc-fix); }
+  .sc-bar-num { font-weight: 700; text-align: right; font-family: var(--f-mont); }
+  @media (max-width: 480px) { .sc-bars li { grid-template-columns: 1fr 30px; } .sc-bar { grid-column: 1 / -1; grid-row: 2; } }
+  .sc-all { border: 1px solid var(--sc-line); border-radius: 10px; padding: 12px 16px; background: #fff; }
+  .sc-all summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .sc-all ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 14px; }
+  .sc-all li p { font-size: 14.5px; }
+  .sc-check-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 2px !important; }
+  .sc-pill { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+  .sc-pill.sc-good { background: #e3f3ee; color: var(--sc-good); }
+  .sc-pill.sc-ok { background: #fdf3e1; color: #8a5a10; }
+  .sc-pill.sc-fix { background: #fdebe3; color: #9a330b; }
+  .sc-pill.sc-na { background: #f0efe8; color: var(--sc-muted); }
+  .sc-cta { background: var(--teal-soft); border-radius: 12px; padding: 20px; display: grid; gap: 10px; justify-items: start; }
+  .sc-cta h3 { font-family: var(--f-mont); font-size: 20px; }
+  .sc-cta p { font-size: 15px; }
+  .sc-email, .sc-ai { border-top: 1px solid var(--sc-line); padding-top: 16px; display: grid; gap: 8px; }
+  .sc-email > span, .sc-ai h3 { font-weight: 600; font-size: 15px; font-family: var(--f-inter); }
+  .sc-email-row { display: flex; gap: 8px; }
+  .sc-email-row input { flex: 1; min-width: 0; }
+  .sc-note { font-size: 13px; color: var(--sc-muted); }
+  .sc-ai-out { white-space: pre-wrap; font-size: 15px; }
+</style>
